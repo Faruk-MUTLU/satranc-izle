@@ -27,8 +27,9 @@
   .status-text.draw{color:#fcd34d}
   .status-actions{display:flex;align-items:center;gap:6px;flex:none}
   .move-meta{font-size:12px;color:var(--muted)}
-  .btn-mini{font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:#2d2b27;color:var(--text);cursor:pointer}
+  .btn-mini{font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:#2d2b27;color:var(--text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
   .btn-mini:active{transform:scale(0.97)}
+  .btn-mini.warn{border-color:#6b5c2a;color:#fcd34d}
   .auth-box{display:none;background:var(--card);border:1px solid #524c3a;border-radius:10px;padding:10px 12px;gap:8px;align-items:center}
   .auth-box.show{display:flex}
   .auth-box input{flex:1;background:#161512;border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:13px;outline:none}
@@ -83,6 +84,7 @@
     <span id="statusText" class="status-text">Bot bekleniyor...</span>
     <div class="status-actions">
       <span id="moveMeta" class="move-meta">--</span>
+      <a id="directTunnelBtn" class="btn-mini warn" href="#" target="_blank" rel="noopener" style="display:none">Tüneli Aç ↗</a>
       <button id="refreshBtn" class="btn-mini" type="button" title="Aktif yayını şimdi kontrol et">Yenile</button>
     </div>
   </div>
@@ -151,8 +153,11 @@ function detectRepo() {
 
 const REPO_INFO = detectRepo();
 let activeTunnelUrl = "";
+let latestUpdatedAt = 0;
 let failCount = 0;
 let lastApiCheck = 0;
+let apiAttemptsWhileOffline = 0;
+let pollTimer = null;
 let lastRenderKey = "";
 
 function pieceSvg(ch) {
@@ -243,10 +248,23 @@ function drawBoard(fen, orientation, lastMove, inCheckSq) {
   boardEl.innerHTML = html;
 }
 
+function updateDirectTunnelButton(show) {
+  const btn = document.getElementById("directTunnelBtn");
+  if (show && activeTunnelUrl) {
+    const qs = PANEL_TOKEN ? ("/?k=" + encodeURIComponent(PANEL_TOKEN)) : "/";
+    btn.href = activeTunnelUrl + qs;
+    btn.style.display = "inline-flex";
+  } else {
+    btn.style.display = "none";
+  }
+}
+
 function render(s) {
   const dot = document.getElementById("dot");
   dot.className = "dot live";
   document.getElementById("authBox").classList.remove("show");
+  updateDirectTunnelButton(false);
+
   document.getElementById("siteName").textContent = s.site || "Chess Bot";
   document.getElementById("scorePill").textContent = `G:${s.wins || 0} B:${s.draws || 0} M:${s.losses || 0}`;
   document.getElementById("gamePill").textContent = `Maç ${s.game_idx}/${s.max_games}`;
@@ -332,50 +350,93 @@ function setOfflineStatus(msg) {
   statusEl.className = "status-text";
 }
 
+function pickFresherInfo(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const ta = Number(a.updated_at || 0);
+  const tb = Number(b.updated_at || 0);
+  return tb > ta ? b : a;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
 async function discoverTunnel(forceApi = false) {
-  let info = null;
   const now = Date.now();
+  let bestInfo = null;
 
-  if (REPO_INFO && (forceApi || (now - lastApiCheck) > 75000)) {
+  // 1) GitHub API: anlık gerçek zamanlı veri (eski 75sn kilidi kaldırıldı; ilk denemelerde 12sn, sonra 25sn)
+  const apiCooldown = apiAttemptsWhileOffline < 5 ? 12000 : 25000;
+  if (REPO_INFO && (forceApi || (now - lastApiCheck) >= apiCooldown)) {
     lastApiCheck = now;
-    try {
-      const apiUrl = `https://api.github.com/repos/${REPO_INFO.owner}/${REPO_INFO.repo}/contents/live.json?t=${now}`;
-      const res = await fetch(apiUrl, { cache: "no-store" });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.content) {
-          const decoded = atob(json.content.replace(/\n/g, ""));
-          info = JSON.parse(decoded);
-        }
-      }
-    } catch (e) {}
+    apiAttemptsWhileOffline++;
+    const apiUrl = `https://api.github.com/repos/${REPO_INFO.owner}/${REPO_INFO.repo}/contents/live.json?t=${now}`;
+    const apiData = await fetchJsonWithTimeout(apiUrl, 5000);
+    if (apiData && apiData.content) {
+      try {
+        const decoded = atob(apiData.content.replace(/\n/g, ""));
+        bestInfo = pickFresherInfo(bestInfo, JSON.parse(decoded));
+      } catch (e) {}
+    }
   }
 
-  if (!info) {
-    try {
-      const res = await fetch("./live.json?t=" + now, { cache: "no-store" });
-      if (res.ok) info = await res.json();
-    } catch (e) {}
+  // 2) GitHub Pages ./live.json (limitsiz yedek) - yalnızca daha yeni ise kabul edilir
+  const localInfo = await fetchJsonWithTimeout("./live.json?t=" + now, 3500);
+  if (localInfo && typeof localInfo === "object") {
+    bestInfo = pickFresherInfo(bestInfo, localInfo);
   }
 
-  if (!info || !info.online || !info.url) {
+  // Eğer gelen kayıt elimizdeki son bilgiden DAHA ESKİ ise (CDN gecikmesi), mevcut tüneli bozma
+  if (bestInfo) {
+    const ts = Number(bestInfo.updated_at || 0);
+    if (ts > 0 && ts < latestUpdatedAt && activeTunnelUrl) {
+      return true;
+    }
+    if (ts >= latestUpdatedAt) {
+      latestUpdatedAt = ts;
+    }
+  }
+
+  if (!bestInfo || !bestInfo.online || !bestInfo.url) {
     activeTunnelUrl = "";
+    updateDirectTunnelButton(false);
     setOfflineStatus("Bot çevrimdışı • Başlatılması bekleniyor...");
     return false;
   }
 
-  activeTunnelUrl = String(info.url).replace(/\/+$/, "");
-  if (info.requires_token && !PANEL_TOKEN) {
+  const nextUrl = String(bestInfo.url).replace(/\/+$/, "");
+  if (nextUrl !== activeTunnelUrl) {
+    activeTunnelUrl = nextUrl;
+    failCount = 0;
+  }
+
+  if (bestInfo.requires_token && !PANEL_TOKEN) {
     document.getElementById("authBox").classList.add("show");
   }
   return true;
+}
+
+function schedulePoll(ms) {
+  if (pollTimer) clearTimeout(pollTimer);
+  pollTimer = setTimeout(poll, ms);
 }
 
 async function poll() {
   if (!activeTunnelUrl) {
     const found = await discoverTunnel(false);
     if (!found) {
-      setTimeout(poll, 4000);
+      schedulePoll(3500);
       return;
     }
   }
@@ -383,45 +444,62 @@ async function poll() {
   try {
     const qs = PANEL_TOKEN ? ("?k=" + encodeURIComponent(PANEL_TOKEN) + "&t=" + Date.now()) : ("?t=" + Date.now());
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    const res = await fetch(activeTunnelUrl + "/state.json" + qs, {
-      cache: "no-store",
-      signal: ctrl.signal
-    });
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const fetchOpts = { cache: "no-store", signal: ctrl.signal };
+    // Pinggy ücretsiz tünel uyarı ekranını (splash screen) atlamak için yalnızca Pinggy adresinde başlık ekle
+    if (activeTunnelUrl.includes("pinggy")) {
+      fetchOpts.headers = { "X-Pinggy-No-Screen": "1" };
+    }
+    const res = await fetch(activeTunnelUrl + "/state.json" + qs, fetchOpts);
     clearTimeout(timer);
 
     if (res.status === 403) {
       document.getElementById("authBox").classList.add("show");
       setOfflineStatus("Panel şifresi gerekli (PANEL_TOKEN)");
-      setTimeout(poll, 2500);
+      schedulePoll(2500);
       return;
     }
     if (!res.ok) throw new Error("HTTP " + res.status);
 
     const data = await res.json();
     failCount = 0;
+    apiAttemptsWhileOffline = 0;
     render(data);
-    setTimeout(poll, 450);
+    schedulePoll(450);
   } catch (e) {
     failCount++;
+    // Yeni tünelin DNS yayılımı / TLS ısınması için hemen adresi silme; 6 denemeye (~12sn) kadar bekle
     if (failCount >= 3) {
-      activeTunnelUrl = "";
+      updateDirectTunnelButton(true);
+    }
+    if (failCount >= 6) {
+      const prevUrl = activeTunnelUrl;
       failCount = 0;
-      setOfflineStatus("Bot çevrimdışı • Yeni yayın aranıyor...");
-      setTimeout(poll, 2500);
+      setOfflineStatus("Tünel yanıtı bekleniyor • Güncel adres kontrol ediliyor...");
+      await discoverTunnel(true);
+      if (activeTunnelUrl && activeTunnelUrl === prevUrl) {
+        // Aynı tünel hâlâ live.json'da aktif görünüyorsa biraz daha sabırla dene
+        schedulePoll(2000);
+      } else {
+        schedulePoll(1500);
+      }
     } else {
-      setOfflineStatus("Yeniden bağlanıyor...");
-      setTimeout(poll, 1200);
+      setOfflineStatus(`Tünele bağlanılıyor (${failCount}/6)...`);
+      schedulePoll(1800);
     }
   }
 }
 
-document.getElementById("refreshBtn").addEventListener("click", async () => {
+async function triggerManualRefresh() {
+  if (pollTimer) clearTimeout(pollTimer);
   setOfflineStatus("Yayın aranıyor...");
-  activeTunnelUrl = "";
   failCount = 0;
+  apiAttemptsWhileOffline = 0;
   await discoverTunnel(true);
-});
+  poll();
+}
+
+document.getElementById("refreshBtn").addEventListener("click", triggerManualRefresh);
 
 document.getElementById("tokenSaveBtn").addEventListener("click", () => {
   const val = (document.getElementById("tokenInput").value || "").trim();
@@ -429,6 +507,15 @@ document.getElementById("tokenSaveBtn").addEventListener("click", () => {
   try { localStorage.setItem("chess_panel_token", val); } catch (e) {}
   document.getElementById("authBox").classList.remove("show");
   setOfflineStatus("Şifre ile bağlanılıyor...");
+  if (pollTimer) clearTimeout(pollTimer);
+  poll();
+});
+
+// Mobilde sekmeden çıkıp geri dönünce beklemeden anında bağlan
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !activeTunnelUrl) {
+    triggerManualRefresh();
+  }
 });
 
 drawBoard(START_FEN, "white", "", "");
