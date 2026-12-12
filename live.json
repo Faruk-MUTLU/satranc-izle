@@ -1,7 +1,7 @@
 {
-  "online": true,
-  "url": "https://administrator-add-programming-vol.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "lichess.org",
   "requires_token": false,
-  "updated_at": 1797112976
+  "updated_at": 1797113321
 }
