@@ -1,7 +1,7 @@
 {
-  "online": true,
-  "url": "https://fcc-custom-sperm-anywhere.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
-  "updated_at": 1797110510
+  "updated_at": 1797112780
 }
