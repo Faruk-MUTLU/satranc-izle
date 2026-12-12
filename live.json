@@ -1,7 +1,7 @@
 {
-  "online": false,
-  "url": "",
-  "site": "chess.com",
+  "online": true,
+  "url": "https://charger-combination-economics-tops.trycloudflare.com",
+  "site": "lichess.org",
   "requires_token": false,
-  "updated_at": 1797102738
+  "updated_at": 1797107558
 }
