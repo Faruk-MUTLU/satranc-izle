@@ -104,6 +104,39 @@
   .mply.live-latest:not(.viewing){box-shadow:inset 0 -2px 0 #81b64c;color:#e4f2d0}
   .logs{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.45;color:#bcb9b0;max-height:140px;overflow-y:auto;white-space:pre-wrap}
   a.game-link{color:#9fd367;text-decoration:none;font-size:11px}
+  .ctrl-drawer{display:none;background:var(--card);border:1px solid #3f3d36;border-radius:10px;padding:11px 12px;flex-direction:column;gap:10px}
+  .ctrl-drawer.open{display:flex}
+  .ctrl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .ctrl-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#d6e8b8;display:flex;align-items:center;gap:6px}
+  .ctrl-lock-view{display:flex;flex-direction:column;gap:8px}
+  .ctrl-lock-hint{font-size:12px;color:var(--muted);line-height:1.45}
+  .ctrl-lock-row{display:flex;gap:7px}
+  .ctrl-input{width:100%;background:#161512;border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--text);font-size:13px;outline:none}
+  .ctrl-input:focus{border-color:var(--accent)}
+  .ctrl-select{width:100%;background:#161512;border:1px solid var(--border);border-radius:7px;padding:7px 8px;color:var(--text);font-size:13px;outline:none}
+  .ctrl-select:focus{border-color:var(--accent)}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ctrl-field{display:flex;flex-direction:column;gap:4px}
+  .ctrl-field.full{grid-column:1 / -1}
+  .ctrl-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .ctrl-label b{color:var(--text);font-weight:600}
+  .ctrl-stepper{display:flex;align-items:center;gap:6px}
+  .ctrl-stepper .step-val{flex:1;text-align:center;font-weight:700;font-size:13px;padding:6px 8px;background:#161512;border:1px solid var(--border);border-radius:7px;font-variant-numeric:tabular-nums}
+  .ctrl-btn{background:#2d2b27;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .12s,border-color .12s,opacity .12s}
+  .ctrl-btn:hover:not(:disabled){background:#3a3832}
+  .ctrl-btn:active:not(:disabled){transform:scale(0.97)}
+  .ctrl-btn:disabled{opacity:.45;cursor:default}
+  .ctrl-btn.primary{background:var(--accent);color:#111;border-color:var(--accent)}
+  .ctrl-btn.primary:hover:not(:disabled){background:#90c55b}
+  .ctrl-btn.warn{background:#3d3117;color:#fcd34d;border-color:#785c22}
+  .ctrl-btn.warn:hover:not(:disabled){background:#4d3e1d}
+  .ctrl-btn.danger{background:#3f1d1d;color:#fca5a5;border-color:#7f2b2b}
+  .ctrl-btn.danger:hover:not(:disabled){background:#552424}
+  .ctrl-btn.danger.armed{background:#b91c1c;color:#fff;border-color:#ef4444}
+  .ctrl-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:4px;border-top:1px solid var(--border)}
+  .ctrl-msg{font-size:11px;min-height:15px;color:var(--muted)}
+  .ctrl-msg.ok{color:#86efac}
+  .ctrl-msg.err{color:#fca5a5}
 </style>
 </head>
 <body>
@@ -114,6 +147,7 @@
       <span id="scorePill" class="pill score">G:0 B:0 M:0</span>
       <span id="gamePill" class="pill">Maç 0/0</span>
       <span id="accPill" class="pill">%--</span>
+      <button id="ctrlToggleBtn" class="icon-btn" type="button" title="Canlı kontrol ayarları">⚙️</button>
       <button id="soundBtn" class="icon-btn active" type="button" title="Sesler">🔊</button>
       <button id="flipBtn" class="icon-btn" type="button" title="Tahtayı çevir">⇅</button>
     </div>
@@ -128,10 +162,74 @@
     </div>
   </div>
 
-  <div id="authBox" class="auth-box">
-    <input id="tokenInput" type="password" placeholder="Panel şifresi (PANEL_TOKEN)">
-    <button id="tokenSaveBtn" type="button">Giriş</button>
+  <div id="ctrlDrawer" class="ctrl-drawer">
+    <div class="ctrl-head">
+      <span class="ctrl-title">⚙️ Canlı Bot Kontrolü</span>
+      <button id="ctrlLockBtn" class="btn-mini" type="button" style="display:none" title="Şifreyi temizle ve kilitle">🔒 Kilitle</button>
+    </div>
+
+    <div id="ctrlLockView" class="ctrl-lock-view">
+      <div class="ctrl-lock-hint">Maçı herkes şifresiz izleyebilir. Ayarları değiştirmek için panel şifresini (<b>PANEL_TOKEN</b>) girin:</div>
+      <div class="ctrl-lock-row">
+        <input id="ctrlPwdInput" class="ctrl-input" type="password" placeholder="Panel şifresi">
+        <button id="ctrlUnlockBtn" class="ctrl-btn primary" type="button">Kilidi Aç</button>
+      </div>
+    </div>
+
+    <div id="ctrlFormView" style="display:none;flex-direction:column;gap:9px">
+      <div class="ctrl-grid">
+        <div class="ctrl-field">
+          <label class="ctrl-label" for="ctrlAcc"><span>Doğruluk</span><b>anında</b></label>
+          <select id="ctrlAcc" class="ctrl-select">
+            <option value="60-70">%60-70</option>
+            <option value="70-80">%70-80</option>
+            <option value="80-90">%80-90</option>
+            <option value="90-95">%90-95</option>
+            <option value="99 (Tam Güç)">%99 (Tam Güç)</option>
+          </select>
+        </div>
+        <div class="ctrl-field">
+          <label class="ctrl-label" for="ctrlTc"><span>Maç Süresi</span><b>sonraki</b></label>
+          <select id="ctrlTc" class="ctrl-select">
+            <option value="10+0">10+0</option>
+            <option value="10+5">10+5</option>
+            <option value="5+0">5+0</option>
+            <option value="5+3">5+3</option>
+            <option value="3+0">3+0</option>
+            <option value="3+2">3+2</option>
+          </select>
+        </div>
+        <div class="ctrl-field">
+          <label class="ctrl-label" for="ctrlMinThink"><span>Min Düşünme (sn)</span></label>
+          <input id="ctrlMinThink" class="ctrl-input" type="number" step="0.1" min="0.2" max="30" value="1.5">
+        </div>
+        <div class="ctrl-field">
+          <label class="ctrl-label" for="ctrlMaxThink"><span>Maks Düşünme (sn)</span></label>
+          <input id="ctrlMaxThink" class="ctrl-input" type="number" step="0.1" min="0.2" max="30" value="5.5">
+        </div>
+        <div class="ctrl-field full">
+          <button id="ctrlApplyBtn" class="ctrl-btn primary" type="button">✓ Ayarları Uygula</button>
+        </div>
+        <div class="ctrl-field full">
+          <span class="ctrl-label"><span>Maç Sayısı Yönetimi</span><b>canlı</b></span>
+          <div class="ctrl-stepper">
+            <button id="ctrlGamesMinus" class="ctrl-btn" type="button">−1 Maç</button>
+            <div id="ctrlGamesVal" class="step-val">0 / 1 maç</div>
+            <button id="ctrlGamesPlus" class="ctrl-btn" type="button">+1 Maç</button>
+            <button id="ctrlStopAfterBtn" class="ctrl-btn warn" type="button" title="Mevcut maç bitince dur">Son Maç</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-actions-row">
+        <button id="ctrlPauseBtn" class="ctrl-btn warn" type="button">⏸ Duraklat</button>
+        <button id="ctrlStopNowBtn" class="ctrl-btn danger" type="button">⏹ Botu Durdur</button>
+      </div>
+    </div>
+
+    <div id="ctrlMsg" class="ctrl-msg"></div>
   </div>
+
   <div class="eval-wrap">
     <div class="eval-track"><div id="evalFill" class="eval-fill"></div></div>
     <div id="evalNum" class="eval-num">0.0</div>
@@ -788,8 +886,6 @@ function render(s) {
   latestState = s;
   const dot = document.getElementById("dot");
   dot.className = "dot live";
-  const authEl = document.getElementById("authBox");
-  if (authEl) authEl.classList.remove("show");
   if (typeof updateDirectTunnelButton === "function") updateDirectTunnelButton(false);
 
   document.getElementById("siteName").textContent = s.site || "Chess Bot";
@@ -852,6 +948,9 @@ function render(s) {
   }
 
   redrawCurrentView(animSpec);
+  if (typeof syncControlPanelFromState === "function") {
+    syncControlPanelFromState(s);
+  }
 
   const logsEl = document.getElementById("logs");
   logsEl.textContent = (s.logs || []).join("\n");
@@ -927,11 +1026,322 @@ function initControls() {
   updateReviewControls(0, 0);
 }
 
-const urlParams = new URLSearchParams(window.location.search);
-let PANEL_TOKEN = urlParams.get("k") || localStorage.getItem("chess_panel_token") || "";
-if (urlParams.get("k")) {
-  try { localStorage.setItem("chess_panel_token", PANEL_TOKEN); } catch (e) {}
+
+// ===================== CANLI KONTROL MENÜSÜ (ŞİFRE KORUMALI) =====================
+
+let controlToken = "";
+try {
+  controlToken = localStorage.getItem("chess_panel_control_token") || localStorage.getItem("chess_panel_token") || "";
+} catch (e) {}
+const _urlK = new URLSearchParams(window.location.search).get("k");
+if (_urlK) {
+  controlToken = _urlK;
+  try { localStorage.setItem("chess_panel_control_token", _urlK); } catch (e) {}
 }
+
+let controlDrawerOpen = false;
+let controlUnlocked = false;
+let controlRequirePwd = true;
+let lastSyncedConfigVer = -1;
+let stopArmedUntil = 0;
+let stopArmTimer = null;
+
+function getApiBase() {
+  if (typeof activeTunnelUrl === "string") {
+    return activeTunnelUrl;
+  }
+  return "";
+}
+
+function setCtrlMsg(text, tone = "") {
+  const el = document.getElementById("ctrlMsg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "ctrl-msg" + (tone ? (" " + tone) : "");
+}
+
+function updateControlLockUI() {
+  const lockView = document.getElementById("ctrlLockView");
+  const formView = document.getElementById("ctrlFormView");
+  const lockBtn = document.getElementById("ctrlLockBtn");
+  if (!lockView || !formView) return;
+
+  const canShowForm = !controlRequirePwd || controlUnlocked;
+  lockView.style.display = canShowForm ? "none" : "flex";
+  formView.style.display = canShowForm ? "flex" : "none";
+  if (lockBtn) {
+    lockBtn.style.display = (controlRequirePwd && controlUnlocked) ? "inline-flex" : "none";
+  }
+}
+
+function populateControlFields(s, force = false) {
+  if (!s) return;
+  const ver = Number(s.config_version || 0);
+  const accEl = document.getElementById("ctrlAcc");
+  const tcEl = document.getElementById("ctrlTc");
+  const minEl = document.getElementById("ctrlMinThink");
+  const maxEl = document.getElementById("ctrlMaxThink");
+  const gamesValEl = document.getElementById("ctrlGamesVal");
+  const pauseBtn = document.getElementById("ctrlPauseBtn");
+  const stopAfterBtn = document.getElementById("ctrlStopAfterBtn");
+
+  if (gamesValEl) {
+    const curG = s.game_idx || 0;
+    const maxG = s.max_games || 1;
+    gamesValEl.textContent = `${curG} / ${maxG} maç`;
+  }
+  if (stopAfterBtn) {
+    const curG = Math.max(1, s.game_idx || 1);
+    const maxG = s.max_games || 1;
+    stopAfterBtn.disabled = (maxG <= curG);
+  }
+  if (pauseBtn) {
+    const isPaused = Boolean(s.paused);
+    pauseBtn.textContent = isPaused ? "▶ Devam Et" : "⏸ Duraklat";
+    pauseBtn.className = isPaused ? "ctrl-btn primary" : "ctrl-btn warn";
+  }
+
+  if (!force && ver === lastSyncedConfigVer) return;
+  lastSyncedConfigVer = ver;
+
+  const activeEl = document.activeElement;
+  if (accEl && activeEl !== accEl && s.accuracy_profile) {
+    accEl.value = s.accuracy_profile;
+  }
+  if (tcEl && activeEl !== tcEl && s.time_control) {
+    tcEl.value = s.time_control;
+  }
+  if (minEl && activeEl !== minEl && typeof s.min_think_sec === "number") {
+    minEl.value = s.min_think_sec.toFixed(1);
+  }
+  if (maxEl && activeEl !== maxEl && typeof s.max_think_sec === "number") {
+    maxEl.value = s.max_think_sec.toFixed(1);
+  }
+}
+
+function syncControlPanelFromState(s) {
+  if (!s) return;
+  if (typeof s.controls_require_password === "boolean") {
+    controlRequirePwd = s.controls_require_password;
+  }
+  updateControlLockUI();
+  populateControlFields(s, false);
+}
+
+async function sendControlRequest(payload) {
+  const base = getApiBase();
+  if (typeof activeTunnelUrl === "string" && !base) {
+    setCtrlMsg("Bot çevrimdışı — bağlantı kurulunca ayar yapılabilir.", "err");
+    return null;
+  }
+
+  const headers = { "Content-Type": "application/json" };
+  if (controlToken) headers["X-Panel-Token"] = controlToken;
+  if (base && base.includes("pinggy")) headers["X-Pinggy-No-Screen"] = "1";
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const res = await fetch(base + "/control", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+
+    if (res.status === 401 || res.status === 403) {
+      controlUnlocked = false;
+      updateControlLockUI();
+      setCtrlMsg(data.error || "Panel şifresi hatalı!", "err");
+      return null;
+    }
+    if (!res.ok || data.ok === false) {
+      setCtrlMsg(data.error || ("İstek başarısız (HTTP " + res.status + ")"), "err");
+      return null;
+    }
+    return data;
+  } catch (e) {
+    clearTimeout(timer);
+    setCtrlMsg("Sunucuya ulaşılamadı, tekrar deneyin.", "err");
+    return null;
+  }
+}
+
+async function tryUnlockWithToken(tok, silent = false) {
+  const clean = (tok || "").trim();
+  if (!clean) {
+    if (!silent) setCtrlMsg("Lütfen şifreyi girin.", "err");
+    return false;
+  }
+  controlToken = clean;
+  if (!silent) setCtrlMsg("Şifre doğrulanıyor...");
+  const resp = await sendControlRequest({ action: "auth" });
+  if (resp && resp.ok) {
+    controlUnlocked = true;
+    try { localStorage.setItem("chess_panel_control_token", clean); } catch (e) {}
+    const inp = document.getElementById("ctrlPwdInput");
+    if (inp) inp.value = "";
+    updateControlLockUI();
+    populateControlFields(latestState, true);
+    setCtrlMsg(silent ? "" : "Kontrol kilidi açıldı.", silent ? "" : "ok");
+    return true;
+  }
+  if (silent) {
+    setCtrlMsg("");
+  }
+  return false;
+}
+
+function initControlMenu() {
+  const toggleBtn = document.getElementById("ctrlToggleBtn");
+  const drawer = document.getElementById("ctrlDrawer");
+  if (!toggleBtn || !drawer) return;
+
+  toggleBtn.addEventListener("click", async () => {
+    controlDrawerOpen = !controlDrawerOpen;
+    drawer.classList.toggle("open", controlDrawerOpen);
+    toggleBtn.classList.toggle("active", controlDrawerOpen);
+    if (controlDrawerOpen) {
+      updateControlLockUI();
+      populateControlFields(latestState, true);
+      if (controlRequirePwd && !controlUnlocked && controlToken && (! (typeof activeTunnelUrl === "string") || activeTunnelUrl)) {
+        await tryUnlockWithToken(controlToken, true);
+      }
+    }
+  });
+
+  const unlockBtn = document.getElementById("ctrlUnlockBtn");
+  const pwdInput = document.getElementById("ctrlPwdInput");
+  if (unlockBtn && pwdInput) {
+    unlockBtn.addEventListener("click", () => tryUnlockWithToken(pwdInput.value, false));
+    pwdInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        tryUnlockWithToken(pwdInput.value, false);
+      }
+    });
+  }
+
+  const lockBtn = document.getElementById("ctrlLockBtn");
+  if (lockBtn) {
+    lockBtn.addEventListener("click", () => {
+      controlUnlocked = false;
+      controlToken = "";
+      try {
+        localStorage.removeItem("chess_panel_control_token");
+        localStorage.removeItem("chess_panel_token");
+      } catch (e) {}
+      updateControlLockUI();
+      setCtrlMsg("Kontroller kilitlendi.");
+    });
+  }
+
+  const applyBtn = document.getElementById("ctrlApplyBtn");
+  if (applyBtn) {
+    applyBtn.addEventListener("click", async () => {
+      const acc = document.getElementById("ctrlAcc").value;
+      const tc = document.getElementById("ctrlTc").value;
+      const minT = parseFloat(document.getElementById("ctrlMinThink").value.replace(",", "."));
+      const maxT = parseFloat(document.getElementById("ctrlMaxThink").value.replace(",", "."));
+      if (Number.isNaN(minT) || Number.isNaN(maxT) || minT < 0 || maxT < 0) {
+        setCtrlMsg("Geçerli düşünme süresi girin.", "err");
+        return;
+      }
+      setCtrlMsg("Ayarlar gönderiliyor...");
+      const resp = await sendControlRequest({
+        action: "update",
+        accuracy_profile: acc,
+        time_control: tc,
+        min_think_sec: minT,
+        max_think_sec: maxT
+      });
+      if (resp && resp.ok) {
+        setCtrlMsg("✓ Ayarlar güncellendi (bir sonraki hamlede geçerli).", "ok");
+        if (resp.state) render(resp.state);
+      }
+    });
+  }
+
+  const minusBtn = document.getElementById("ctrlGamesMinus");
+  const plusBtn = document.getElementById("ctrlGamesPlus");
+  const stopAfterBtn = document.getElementById("ctrlStopAfterBtn");
+  if (minusBtn) {
+    minusBtn.addEventListener("click", async () => {
+      const resp = await sendControlRequest({ action: "update", delta_games: -1 });
+      if (resp && resp.ok) {
+        setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok");
+        if (resp.state) render(resp.state);
+      }
+    });
+  }
+  if (plusBtn) {
+    plusBtn.addEventListener("click", async () => {
+      const resp = await sendControlRequest({ action: "update", delta_games: 1 });
+      if (resp && resp.ok) {
+        setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok");
+        if (resp.state) render(resp.state);
+      }
+    });
+  }
+  if (stopAfterBtn) {
+    stopAfterBtn.addEventListener("click", async () => {
+      const resp = await sendControlRequest({ action: "update", stop_after_game: true });
+      if (resp && resp.ok) {
+        setCtrlMsg("✓ Bu maç bitince bot duracak.", "ok");
+        if (resp.state) render(resp.state);
+      }
+    });
+  }
+
+  const pauseBtn = document.getElementById("ctrlPauseBtn");
+  if (pauseBtn) {
+    pauseBtn.addEventListener("click", async () => {
+      const nextPaused = !(latestState && latestState.paused);
+      const resp = await sendControlRequest({ action: "update", paused: nextPaused });
+      if (resp && resp.ok) {
+        setCtrlMsg(nextPaused ? "⏸ Bot duraklatıldı." : "▶ Bot devam ediyor.", "ok");
+        if (resp.state) render(resp.state);
+      }
+    });
+  }
+
+  const stopNowBtn = document.getElementById("ctrlStopNowBtn");
+  if (stopNowBtn) {
+    stopNowBtn.addEventListener("click", async () => {
+      const now = Date.now();
+      if (now > stopArmedUntil) {
+        stopArmedUntil = now + 4500;
+        stopNowBtn.classList.add("armed");
+        stopNowBtn.textContent = "Emin misin? Tekrar bas";
+        if (stopArmTimer) clearTimeout(stopArmTimer);
+        stopArmTimer = setTimeout(() => {
+          stopArmedUntil = 0;
+          stopNowBtn.classList.remove("armed");
+          stopNowBtn.textContent = "⏹ Botu Durdur";
+        }, 4600);
+        return;
+      }
+      stopArmedUntil = 0;
+      if (stopArmTimer) clearTimeout(stopArmTimer);
+      stopNowBtn.classList.remove("armed");
+      stopNowBtn.textContent = "⏹ Durduruluyor...";
+      const resp = await sendControlRequest({ action: "update", stop_now: true });
+      if (resp && resp.ok) {
+        setCtrlMsg("✓ Durdurma komutu gönderildi, bot kapanıyor...", "ok");
+      }
+      stopNowBtn.textContent = "⏹ Botu Durdur";
+    });
+  }
+
+  updateControlLockUI();
+}
+
+
+const urlParams = new URLSearchParams(window.location.search);
 
 function detectRepo() {
   const explicit = urlParams.get("repo");
@@ -961,8 +1371,7 @@ function updateDirectTunnelButton(show) {
   const btn = document.getElementById("directTunnelBtn");
   if (!btn) return;
   if (show && activeTunnelUrl) {
-    const qs = PANEL_TOKEN ? ("/?k=" + encodeURIComponent(PANEL_TOKEN)) : "/";
-    btn.href = activeTunnelUrl + qs;
+    btn.href = activeTunnelUrl + "/";
     btn.style.display = "inline-flex";
   } else {
     btn.style.display = "none";
@@ -1044,10 +1453,6 @@ async function discoverTunnel(forceApi = false) {
     activeTunnelUrl = nextUrl;
     failCount = 0;
   }
-
-  if (bestInfo.requires_token && !PANEL_TOKEN) {
-    document.getElementById("authBox").classList.add("show");
-  }
   return true;
 }
 
@@ -1066,22 +1471,15 @@ async function poll() {
   }
 
   try {
-    const qs = PANEL_TOKEN ? ("?k=" + encodeURIComponent(PANEL_TOKEN) + "&t=" + Date.now()) : ("?t=" + Date.now());
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 6000);
     const fetchOpts = { cache: "no-store", signal: ctrl.signal };
     if (activeTunnelUrl.includes("pinggy")) {
       fetchOpts.headers = { "X-Pinggy-No-Screen": "1" };
     }
-    const res = await fetch(activeTunnelUrl + "/state.json" + qs, fetchOpts);
+    const res = await fetch(activeTunnelUrl + "/state.json?t=" + Date.now(), fetchOpts);
     clearTimeout(timer);
 
-    if (res.status === 403) {
-      document.getElementById("authBox").classList.add("show");
-      setOfflineStatus("Panel şifresi gerekli (PANEL_TOKEN)");
-      schedulePoll(2500);
-      return;
-    }
     if (!res.ok) throw new Error("HTTP " + res.status);
 
     const data = await res.json();
@@ -1122,16 +1520,6 @@ async function triggerManualRefresh() {
 
 document.getElementById("refreshBtn").addEventListener("click", triggerManualRefresh);
 
-document.getElementById("tokenSaveBtn").addEventListener("click", () => {
-  const val = (document.getElementById("tokenInput").value || "").trim();
-  PANEL_TOKEN = val;
-  try { localStorage.setItem("chess_panel_token", val); } catch (e) {}
-  document.getElementById("authBox").classList.remove("show");
-  setOfflineStatus("Şifre ile bağlanılıyor...");
-  if (pollTimer) clearTimeout(pollTimer);
-  poll();
-});
-
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !activeTunnelUrl) {
     triggerManualRefresh();
@@ -1139,6 +1527,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 initControls();
+initControlMenu();
 discoverTunnel(true).then(() => poll());
 
 </script>
