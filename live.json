@@ -1,7 +1,7 @@
 {
-  "online": false,
-  "url": "",
-  "site": "chess.com",
+  "online": true,
+  "url": "https://mortality-row-thesis-timer.trycloudflare.com",
+  "site": "lichess.org",
   "requires_token": false,
-  "updated_at": 1797100152
+  "updated_at": 1797100419
 }
