@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://moisture-personnel-december-mpg.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797114474
+  "updated_at": 1797115095
 }
