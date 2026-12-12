@@ -1,7 +1,7 @@
 {
-  "online": false,
-  "url": "",
-  "site": "lichess.org",
+  "online": true,
+  "url": "https://marker-toolbox-determining-switched.trycloudflare.com",
+  "site": "chess.com",
   "requires_token": false,
-  "updated_at": 1797101004
+  "updated_at": 1797101369
 }
