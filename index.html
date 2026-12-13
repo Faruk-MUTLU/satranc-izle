@@ -2391,7 +2391,7 @@ function updateControlLockUI() {
     formView.style.display = "none";
     launchView.style.display = "flex";
     if (targetRepoEl && unlockedVault) {
-      targetRepoEl.textContent = unlockedVault.repo;
+      targetRepoEl.textContent = `${unlockedVault.repo} (${unlockedVault.workflow}@${unlockedVault.ref})`;
     }
   } else {
     formView.style.display = "none";
@@ -2681,18 +2681,17 @@ async function launchBotFromVault() {
     });
 
     const inputsPayload = {
-      site: site,
-      time_control: tc,
+      site: site || "chess.com",
+      time_control: tc || "10+0",
       max_games: String(gamesNum),
-      accuracy_profile: acc,
+      accuracy_profile: acc || "70-80",
       min_think_sec: String(minT),
-      max_think_sec: String(maxT),
-      live_view: "true"
+      max_think_sec: String(maxT)
     };
     if (isFriendly) {
-      inputsPayload.game_mode = fMethod;
-      inputsPayload.friend_target = fTarget;
-      inputsPayload.friendly_rated = fRated;
+      inputsPayload.game_mode = fMethod || "friend_accept";
+      if (fTarget) inputsPayload.friend_target = fTarget;
+      if (fRated && fRated !== "casual") inputsPayload.friendly_rated = fRated;
     }
 
     const wf = encodeURIComponent(unlockedVault.workflow || "run-bot.yml");
@@ -2734,10 +2733,19 @@ async function launchBotFromVault() {
     try {
       const errJson = await res.json();
       errMsg = errJson.message || "";
+      if (Array.isArray(errJson.errors) && errJson.errors.length > 0) {
+        const details = errJson.errors.map(x => (typeof x === "string" ? x : (x.message || JSON.stringify(x)))).join("; ");
+        if (details) errMsg = errMsg ? `${errMsg} (${details})` : details;
+      }
     } catch (e) {}
 
-    if (res.status === 422 && isFriendly) {
-      setCtrlMsg("Dostluk maçı için advanced-chess deposundaki .github/workflows/run-bot.yml dosyasını güncelleyin!", "err");
+    if (res.status === 422) {
+      const targetTag = `${unlockedVault.repo}/${unlockedVault.workflow}@${unlockedVault.ref}`;
+      if (errMsg && errMsg.toLowerCase().includes("unexpected inputs")) {
+        setCtrlMsg(`Hedef workflow (${targetTag}) yeni dostluk alanlarını tanımıyor: ${errMsg}`, "err");
+      } else {
+        setCtrlMsg(`GitHub 422 Hatası (${targetTag}): ${errMsg || "Geçersiz parametre"}`, "err");
+      }
     } else if (res.status === 401) {
       setCtrlMsg("LAUNCHER_PAT geçersiz veya süresi dolmuş! Yeni token ile kasayı güncelleyin.", "err");
     } else if (res.status === 403) {
