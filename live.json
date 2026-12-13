@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://released-medicines-dolls-dome.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797185847
+  "updated_at": 1797186551
 }
