@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Chess Bot • Canlı Panel</title>
+<meta name="theme-color" content="#161512">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess Bot">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   :root{
     --bg:#161512;--card:#21201d;--border:#32302b;--text:#eae7df;--muted:#9e9b93;
@@ -263,6 +271,13 @@
   .ctrl-badge.off{background:#2d2b27;color:var(--muted);border-color:var(--border)}
   .launch-link{font-size:11px;color:#9fd367;text-decoration:none;display:none;align-self:flex-start}
   .launch-link.show{display:inline-flex;align-items:center;gap:4px}
+
+  .icon-btn.install{border-color:#68993a;background:#263619;color:#c5f092;animation:installPulse 2.4s ease-in-out infinite}
+  @keyframes installPulse{0%,100%{box-shadow:0 0 0 0 rgba(129,182,76,.45)}50%{box-shadow:0 0 0 4px rgba(129,182,76,.12)}}
+  .app-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(16px);max-width:min(92vw,420px);padding:9px 14px;border-radius:10px;background:rgba(33,32,29,.96);border:1px solid #4a473f;color:#eae7df;font-size:12px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:99;transition:opacity 200ms ease,transform 200ms ease;text-align:center}
+  .app-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .app-toast.ok{border-color:#58832e;color:#bef264}
+  .app-toast.err{border-color:#8a3030;color:#fca5a5}
 </style>
 </head>
 <body>
@@ -273,7 +288,9 @@
       <span id="scorePill" class="pill score">G:0 B:0 M:0</span>
       <span id="gamePill" class="pill">Maç 0/0</span>
       <span id="accPill" class="pill">%--</span>
+      <button id="installBtn" class="icon-btn install" type="button" title="Uygulama olarak yükle" style="display:none">📲</button>
       <button id="ctrlToggleBtn" class="icon-btn" type="button" title="Canlı kontrol ayarları">⚙️</button>
+      <button id="notifyBtn" class="icon-btn muted" type="button" title="Maç sonucu bildirimleri">🔕</button>
       <button id="wakeBtn" class="icon-btn active" type="button" title="Ekranı açık tut">☀️</button>
       <button id="soundBtn" class="icon-btn active" type="button" title="Sesler">🔊</button>
       <button id="flipBtn" class="icon-btn" type="button" title="Tahtayı çevir">⇅</button>
@@ -471,11 +488,216 @@
     <div id="logs" class="logs">Bot çalıştırıldığında bağlantı otomatik kurulacaktır.</div>
   </div>
 </div>
+<div id="appToast" class="app-toast"></div>
 <script>
 const FILES = ["a","b","c","d","e","f","g","h"];
 const START_BOARD_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
+
+// ===================== PWA YÜKLEME + MAÇ SONUCU BİLDİRİMLERİ =====================
+let appToastTimer = null;
+function showAppToast(msg, tone = "", ms = 3200) {
+  const el = document.getElementById("appToast");
+  if (!el || !msg) return;
+  el.textContent = msg;
+  el.className = "app-toast show" + (tone ? (" " + tone) : "");
+  if (appToastTimer) clearTimeout(appToastTimer);
+  appToastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, ms);
+}
+
+const PwaNotifyMgr = (() => {
+  const notifySupported = ("Notification" in window);
+  let swReg = null;
+  let deferredInstallPrompt = null;
+  let userEnabled = false;
+  let lastNotifiedKey = "";
+  let onChange = null;
+
+  try {
+    const saved = localStorage.getItem("chess_panel_notify");
+    if (saved === "1") userEnabled = true;
+    else if (saved === null && notifySupported && Notification.permission === "granted") {
+      userEnabled = true;
+    }
+  } catch (e) {}
+
+  function notifyListeners() {
+    if (typeof onChange === "function") onChange();
+  }
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+           window.navigator.standalone === true;
+  }
+
+  async function registerSW() {
+    if (!("serviceWorker" in navigator)) return null;
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+      swReg = reg;
+      return reg;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isNotifySupported() { return notifySupported; }
+  function isNotifyActive() {
+    return notifySupported && Notification.permission === "granted" && userEnabled;
+  }
+
+  async function showNotification(title, body, tag = "chess-bot") {
+    if (!isNotifyActive()) return false;
+    const opts = {
+      body: body || "",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      tag: tag,
+      renotify: true,
+      vibrate: [140, 70, 140],
+      data: { url: "./" }
+    };
+    try {
+      let reg = swReg;
+      if (!reg && "serviceWorker" in navigator) {
+        reg = await navigator.serviceWorker.ready;
+        swReg = reg;
+      }
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, opts);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      new Notification(title, opts);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function toggleNotifications() {
+    if (!notifySupported) {
+      showAppToast("Bu tarayıcı bildirimleri desteklemiyor.", "err");
+      return false;
+    }
+    if (Notification.permission === "denied") {
+      showAppToast("Bildirim izni engelli. Chrome Site Ayarları'ndan izin verin.", "err", 4200);
+      notifyListeners();
+      return false;
+    }
+    if (Notification.permission === "default") {
+      let perm = "default";
+      try {
+        perm = await Notification.requestPermission();
+      } catch (e) {}
+      if (perm !== "granted") {
+        showAppToast("Bildirim izni verilmedi.", "err");
+        notifyListeners();
+        return false;
+      }
+      userEnabled = true;
+      try { localStorage.setItem("chess_panel_notify", "1"); } catch (e) {}
+      notifyListeners();
+      showAppToast("✓ Maç sonucu bildirimleri açıldı!", "ok");
+      await showNotification(
+        "Chess Bot Bildirimleri Açık 🔔",
+        "Maç sonuçları (ör. Maç 1/3 Kazanıldı) buraya bildirim olarak gelecek.",
+        "chess-bot-welcome"
+      );
+      return true;
+    }
+
+    // permission === "granted"
+    userEnabled = !userEnabled;
+    try { localStorage.setItem("chess_panel_notify", userEnabled ? "1" : "0"); } catch (e) {}
+    notifyListeners();
+    if (userEnabled) {
+      showAppToast("✓ Maç sonucu bildirimleri açıldı!", "ok");
+      await showNotification(
+        "Chess Bot Bildirimleri Açık 🔔",
+        "Maç bitiminde sonuç bildirimi alacaksınız.",
+        "chess-bot-welcome"
+      );
+    } else {
+      showAppToast("Bildirimler kapatıldı.");
+    }
+    return userEnabled;
+  }
+
+  function notifyGameOver(s, meta, dedupKey) {
+    if (!isNotifyActive() || !s || !meta) return;
+    if (dedupKey && dedupKey === lastNotifiedKey) return;
+    lastNotifiedKey = dedupKey || "";
+
+    const gIdx = s.game_idx || 1;
+    const gMax = s.max_games || gIdx;
+    let verdict = "Tamamlandı";
+    if (meta.tone === "win") verdict = "Kazanıldı 🏆";
+    else if (meta.tone === "loss") verdict = "Kaybedildi";
+    else if (meta.code === "abort") verdict = "İptal Edildi";
+    else verdict = "Berabere";
+
+    const title = `Maç ${gIdx}/${gMax} ${verdict}`;
+    const parts = [];
+    if (meta.reason) parts.push(meta.reason);
+    if (s.opp_name) {
+      parts.push("vs " + s.opp_name + (s.opp_rating ? ` (${s.opp_rating})` : ""));
+    }
+    parts.push(`Skor: G:${s.wins || 0} B:${s.draws || 0} M:${s.losses || 0}`);
+
+    showNotification(title, parts.join(" • "), `chess-go-${gIdx}-${meta.id || 0}`);
+  }
+
+  function canInstall() {
+    return Boolean(deferredInstallPrompt) && !isStandalone();
+  }
+
+  async function promptInstall() {
+    if (!deferredInstallPrompt) return false;
+    const p = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    notifyListeners();
+    try {
+      p.prompt();
+      const res = await p.userChoice;
+      if (res && res.outcome === "accepted") {
+        showAppToast("✓ Uygulama yükleniyor...", "ok");
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    notifyListeners();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    notifyListeners();
+    showAppToast("✓ Chess Bot uygulama olarak yüklendi!", "ok");
+  });
+
+  function setListener(fn) { onChange = fn; }
+
+  registerSW();
+
+  return {
+    isNotifySupported,
+    isNotifyActive,
+    toggleNotifications,
+    notifyGameOver,
+    canInstall,
+    promptInstall,
+    setListener
+  };
+})();
 
 // ===================== EKRANI AÇIK TUTMA (SCREEN WAKE LOCK) =====================
 const WakeLockMgr = (() => {
@@ -1310,6 +1532,7 @@ function render(s) {
   if (shouldTriggerGameOverFx && currentGameOverMeta) {
     spawnGameOverParticles(currentGameOverMeta.tone, currentGameOverMeta.code);
     showResultOverlay(currentGameOverMeta);
+    PwaNotifyMgr.notifyGameOver(s, currentGameOverMeta, lastGameOverFxKey);
   }
   if (typeof syncControlPanelFromState === "function") {
     syncControlPanelFromState(s);
@@ -1328,6 +1551,38 @@ function render(s) {
 }
 
 function initControls() {
+  const installBtn = document.getElementById("installBtn");
+  const notifyBtn = document.getElementById("notifyBtn");
+  const syncPwaAndNotifyBtns = () => {
+    if (installBtn) {
+      installBtn.style.display = PwaNotifyMgr.canInstall() ? "inline-flex" : "none";
+    }
+    if (notifyBtn) {
+      if (!PwaNotifyMgr.isNotifySupported()) {
+        notifyBtn.textContent = "🔕";
+        notifyBtn.classList.remove("active");
+        notifyBtn.classList.add("muted");
+        notifyBtn.title = "Bu tarayıcı bildirimleri desteklemiyor";
+      } else {
+        const active = PwaNotifyMgr.isNotifyActive();
+        notifyBtn.textContent = active ? "🔔" : "🔕";
+        notifyBtn.classList.toggle("active", active);
+        notifyBtn.classList.toggle("muted", !active);
+        notifyBtn.title = active
+          ? "Maç sonucu bildirimleri açık (kapatmak için dokun)"
+          : "Maç sonucu bildirimlerini aç (dokun)";
+      }
+    }
+  };
+  PwaNotifyMgr.setListener(syncPwaAndNotifyBtns);
+  syncPwaAndNotifyBtns();
+  if (installBtn) {
+    installBtn.addEventListener("click", () => PwaNotifyMgr.promptInstall());
+  }
+  if (notifyBtn) {
+    notifyBtn.addEventListener("click", () => PwaNotifyMgr.toggleNotifications());
+  }
+
   const wakeBtn = document.getElementById("wakeBtn");
   const syncWakeBtn = () => {
     if (!wakeBtn) return;
