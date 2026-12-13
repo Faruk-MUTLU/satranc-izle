@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
@@ -2225,6 +2226,10 @@ function b64ToBytes(b64) {
   return out;
 }
 
+function decodeBase64Utf8(b64) {
+  return new TextDecoder("utf-8").decode(b64ToBytes(b64));
+}
+
 async function fetchVaultJson(forceRefresh = false) {
   if (cachedVaultObj && !forceRefresh) return cachedVaultObj;
   const now = Date.now();
@@ -2242,7 +2247,7 @@ async function fetchVaultJson(forceRefresh = false) {
     const apiData = await fetchJsonWithTimeout(apiUrl, 5000);
     if (apiData && apiData.content) {
       try {
-        const parsed = JSON.parse(atob(apiData.content.replace(/\n/g, "")));
+        const parsed = JSON.parse(decodeBase64Utf8(apiData.content));
         if (parsed && parsed.ct && parsed.salt && parsed.iv) {
           cachedVaultObj = parsed;
           return cachedVaultObj;
@@ -3097,7 +3102,7 @@ async function discoverTunnel(forceApi = false) {
     const apiData = await fetchJsonWithTimeout(apiUrl, 5000);
     if (apiData && apiData.content) {
       try {
-        const decoded = atob(apiData.content.replace(/\n/g, ""));
+        const decoded = decodeBase64Utf8(apiData.content);
         bestInfo = pickFresherInfo(bestInfo, JSON.parse(decoded));
       } catch (e) {}
     }
