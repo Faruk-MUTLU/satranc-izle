@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://insert-possess-texas-yes.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797185103
+  "updated_at": 1797185628
 }
