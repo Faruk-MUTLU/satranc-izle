@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://bald-weed-automated-wise.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797177128
+  "updated_at": 1797177527
 }
