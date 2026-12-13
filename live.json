@@ -1,8 +1,8 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://93097d27580347.app.lhr.life",
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797115095
+  "updated_at": 1797132662
 }
