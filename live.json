@@ -4,5 +4,21 @@
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797188946
+  "updated_at": 1797189579,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797189578,
+    "game_idx": 1,
+    "max_games": 2,
+    "outcome": "Kazandın",
+    "reason": "Şah mat",
+    "reason_code": "checkmate",
+    "tone": "win",
+    "opp_name": "EfrenVerdvgo",
+    "opp_rating": "1809",
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "site": "Chess.com"
+  }
 }
