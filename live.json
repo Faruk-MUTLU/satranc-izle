@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://chan-famous-jury-identifying.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797141886
+  "updated_at": 1797146522
 }
