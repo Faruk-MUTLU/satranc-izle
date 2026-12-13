@@ -1,0 +1,102 @@
+name: Şifreli Başlatıcı Kasası Oluştur (vault.json)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bot_repo:
+        description: 'Hedef bot deposu (boş bırakırsanız otomatik: kullaniciadiniz/advanced-chess)'
+        required: false
+        default: ''
+        type: string
+      bot_workflow:
+        description: 'Çalıştırılacak workflow dosya adı'
+        required: false
+        default: 'run-bot.yml'
+        type: string
+      bot_branch:
+        description: 'Hedef dal (branch)'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-vault:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: LAUNCHER_PAT anahtarını PANEL_TOKEN ile AES-256-GCM şifrele
+        env:
+          PANEL_TOKEN: ${{ secrets.PANEL_TOKEN }}
+          LAUNCHER_PAT: ${{ secrets.LAUNCHER_PAT }}
+          BOT_REPO: ${{ inputs.bot_repo || secrets.BOT_REPO || format('{0}/advanced-chess', github.repository_owner) }}
+          BOT_WORKFLOW: ${{ inputs.bot_workflow || secrets.BOT_WORKFLOW || 'run-bot.yml' }}
+          BOT_BRANCH: ${{ inputs.bot_branch || secrets.BOT_BRANCH || 'main' }}
+        run: |
+          node - <<'EOF'
+          const crypto = require('crypto');
+          const fs = require('fs');
+
+          const password = (process.env.PANEL_TOKEN || '').trim();
+          const pat = (process.env.LAUNCHER_PAT || '').trim();
+          const repo = (process.env.BOT_REPO || '').trim().replace(/^\/+|\/+$/g, '');
+          const workflow = (process.env.BOT_WORKFLOW || 'run-bot.yml').trim();
+          const ref = (process.env.BOT_BRANCH || 'main').trim();
+
+          if (!password || ['none', 'off', '0', 'false'].includes(password.toLowerCase())) {
+            console.error('HATA: satranc-izle deposunda PANEL_TOKEN secret tanimli degil veya kapali!');
+            process.exit(1);
+          }
+          if (!pat) {
+            console.error('HATA: satranc-izle deposunda LAUNCHER_PAT secret tanimli degil!');
+            process.exit(1);
+          }
+          if (!repo.includes('/')) {
+            console.error('HATA: Gecersiz BOT_REPO formati (kullanici/depo olmali):', repo);
+            process.exit(1);
+          }
+          if (password.length < 12) {
+            console.warn('UYARI: PANEL_TOKEN 12 karakterden kisa! Guvenlik icin en az 12 karakterli guclu bir sifre kullanmaniz onerilir.');
+          }
+
+          const salt = crypto.randomBytes(16);
+          const iv = crypto.randomBytes(12);
+          const iter = 600000;
+          const key = crypto.pbkdf2Sync(Buffer.from(password, 'utf8'), salt, iter, 32, 'sha256');
+
+          const payload = JSON.stringify({ pat, repo, workflow, ref });
+          const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+          const enc = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final()]);
+          const tag = cipher.getAuthTag();
+          const ctWithTag = Buffer.concat([enc, tag]);
+
+          const vault = {
+            v: 1,
+            alg: 'AES-256-GCM',
+            kdf: 'PBKDF2-SHA256',
+            iter,
+            salt: salt.toString('base64'),
+            iv: iv.toString('base64'),
+            ct: ctWithTag.toString('base64'),
+            updated_at: Math.floor(Date.now() / 1000)
+          };
+
+          fs.writeFileSync('vault.json', JSON.stringify(vault, null, 2) + '\n', 'utf8');
+          console.log('[+] vault.json olusturuldu -> Hedef:', repo, '| Workflow:', workflow, '| Dal:', ref);
+          EOF
+
+      - name: vault.json dosyasını depoya kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add vault.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: şifreli başlatıcı kasasını güncelle"
+            git push
+          else
+            echo "Degisiklik yok."
+          fi
