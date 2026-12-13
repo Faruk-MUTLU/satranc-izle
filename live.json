@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://island-nano-namespace-closest.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797184875
+  "updated_at": 1797185018
 }
