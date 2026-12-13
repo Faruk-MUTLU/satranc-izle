@@ -684,28 +684,70 @@ const PwaNotifyMgr = (() => {
     return userEnabled;
   }
 
-  function notifyGameOver(s, meta, dedupKey) {
-    if (!isNotifyActive() || !s || !meta) return;
-    if (dedupKey && dedupKey === lastNotifiedKey) return;
-    lastNotifiedKey = dedupKey || "";
+  function getStoredNotifiedKey() {
+    try { return localStorage.getItem("chess_panel_last_notified_res") || ""; } catch (e) { return ""; }
+  }
+  function setStoredNotifiedKey(k) {
+    lastNotifiedKey = k;
+    try { localStorage.setItem("chess_panel_last_notified_res", k); } catch (e) {}
+  }
 
-    const gIdx = s.game_idx || 1;
-    const gMax = s.max_games || gIdx;
+  function dispatchResultNotification(resObj, dedupKey) {
+    if (!isNotifyActive() || !resObj) return false;
+    const key = String(dedupKey || "");
+    if (key && (key === lastNotifiedKey || key === getStoredNotifiedKey())) return false;
+    if (key) setStoredNotifiedKey(key);
+
+    const gIdx = resObj.game_idx || 1;
+    const gMax = resObj.max_games || gIdx;
+    const tone = resObj.tone || "draw";
+    const code = resObj.reason_code || resObj.code || "";
     let verdict = "Tamamlandı";
-    if (meta.tone === "win") verdict = "Kazanıldı 🏆";
-    else if (meta.tone === "loss") verdict = "Kaybedildi";
-    else if (meta.code === "abort") verdict = "İptal Edildi";
+    if (tone === "win") verdict = "Kazanıldı 🏆";
+    else if (tone === "loss") verdict = "Kaybedildi";
+    else if (code === "abort") verdict = "İptal Edildi";
     else verdict = "Berabere";
 
     const title = `Maç ${gIdx}/${gMax} ${verdict}`;
     const parts = [];
-    if (meta.reason) parts.push(meta.reason);
-    if (s.opp_name) {
-      parts.push("vs " + s.opp_name + (s.opp_rating ? ` (${s.opp_rating})` : ""));
+    if (resObj.reason) parts.push(resObj.reason);
+    if (resObj.opp_name) {
+      parts.push("vs " + resObj.opp_name + (resObj.opp_rating ? ` (${resObj.opp_rating})` : ""));
     }
-    parts.push(`Skor: G:${s.wins || 0} B:${s.draws || 0} M:${s.losses || 0}`);
+    parts.push(`Skor: G:${resObj.wins || 0} B:${resObj.draws || 0} M:${resObj.losses || 0}`);
 
-    showNotification(title, parts.join(" • "), `chess-go-${gIdx}-${meta.id || 0}`);
+    showNotification(title, parts.join(" • "), `chess-go-${gIdx}-${resObj.finished_at || resObj.id || Date.now()}`);
+    return true;
+  }
+
+  function notifyGameOver(s, meta, dedupKey) {
+    if (!s || !meta) return false;
+    const lr = (s.last_result && typeof s.last_result === "object") ? s.last_result : null;
+    const stableKey = (lr && lr.finished_at)
+      ? `ts:${lr.finished_at}:${lr.game_idx || s.game_idx || 1}`
+      : (dedupKey || `go:${s.game_idx || 1}:${meta.id || 0}:${meta.outcome}`);
+    const payload = lr || {
+      id: meta.id || 0,
+      game_idx: s.game_idx || 1,
+      max_games: s.max_games || s.game_idx || 1,
+      tone: meta.tone,
+      reason: meta.reason,
+      reason_code: meta.code,
+      opp_name: s.opp_name || "",
+      opp_rating: s.opp_rating || "",
+      wins: s.wins || 0,
+      draws: s.draws || 0,
+      losses: s.losses || 0
+    };
+    return dispatchResultNotification(payload, stableKey);
+  }
+
+  function notifyFromLastResult(lr, maxAgeSec = 600) {
+    if (!lr || typeof lr !== "object" || !lr.finished_at) return false;
+    const ageSec = (Date.now() / 1000) - Number(lr.finished_at || 0);
+    if (ageSec < -30 || ageSec > maxAgeSec) return false;
+    const stableKey = `ts:${lr.finished_at}:${lr.game_idx || 1}`;
+    return dispatchResultNotification(lr, stableKey);
   }
 
   function canInstall() {
@@ -749,6 +791,7 @@ const PwaNotifyMgr = (() => {
     isNotifyActive,
     toggleNotifications,
     notifyGameOver,
+    notifyFromLastResult,
     canInstall,
     promptInstall,
     setListener
@@ -1600,6 +1643,7 @@ function render(s) {
       lastGameOverPlayed = true;
       lastGameOverFxKey = `${gameSig}|${currentGameOverMeta.id}|${currentGameOverMeta.outcome}|${currentGameOverMeta.code}`;
       showResultOverlay(currentGameOverMeta);
+      if (s.last_result) PwaNotifyMgr.notifyFromLastResult(s.last_result, 240);
     }
   } else {
     if (newMaxPly > lastLivePlySeen) {
@@ -1638,6 +1682,8 @@ function render(s) {
     spawnGameOverParticles(currentGameOverMeta.tone, currentGameOverMeta.code);
     showResultOverlay(currentGameOverMeta);
     PwaNotifyMgr.notifyGameOver(s, currentGameOverMeta, lastGameOverFxKey);
+  } else if (s.last_result) {
+    PwaNotifyMgr.notifyFromLastResult(s.last_result, 300);
   }
   if (typeof syncControlPanelFromState === "function") {
     syncControlPanelFromState(s);
@@ -1871,7 +1917,7 @@ function getGameOverMeta(s) {
     outcome = (parts[0] || "").trim();
     reason = (parts[1] || "").trim();
   }
-  let tone = s.status_tone || "draw";
+  let tone = s.game_over_tone || s.status_tone || "draw";
   let code = s.game_over_reason_code || inferReasonCode(reason || s.status, outcome);
   if (code === "abort") tone = "abort";
   const serverBlack = s.orientation === "black";
@@ -3063,6 +3109,9 @@ async function discoverTunnel(forceApi = false) {
   }
 
   if (bestInfo) {
+    if (bestInfo.last_result && typeof PwaNotifyMgr !== "undefined") {
+      PwaNotifyMgr.notifyFromLastResult(bestInfo.last_result, 600);
+    }
     const ts = Number(bestInfo.updated_at || 0);
     if (ts > 0 && ts < latestUpdatedAt && activeTunnelUrl) {
       return true;
@@ -3181,8 +3230,13 @@ async function triggerManualRefresh() {
 document.getElementById("refreshBtn").addEventListener("click", triggerManualRefresh);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !activeTunnelUrl) {
-    triggerManualRefresh();
+  if (!document.hidden) {
+    if (!activeTunnelUrl) {
+      triggerManualRefresh();
+    } else {
+      if (pollTimer) clearTimeout(pollTimer);
+      poll();
+    }
   }
 });
 
