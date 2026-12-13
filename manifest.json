@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Chess Bot • Canlı Panel",
-  "short_name": "Chess Bot",
+  "name": "Chess Bot Panel",
+  "short_name": "Chess Panel",
   "description": "Canlı satranç botu takip, analiz ve uzaktan kontrol paneli",
   "start_url": "./",
   "scope": "./",
