@@ -1,8 +1,8 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://graphs-speed-commitment-set.trycloudflare.com",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797186551
+  "updated_at": 1797188946
 }
