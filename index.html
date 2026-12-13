@@ -278,6 +278,22 @@
   .app-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .app-toast.ok{border-color:#58832e;color:#bef264}
   .app-toast.err{border-color:#8a3030;color:#fca5a5}
+
+  .pill.friendly{background:#233528;color:#86efac;border-color:#3c6e47;font-weight:700}
+  .btn-mini.friendly{background:#1f3530;border-color:#3b8269;color:#86efac;font-weight:700}
+  .btn-mini.friendly:hover{background:#28453e}
+  .vol-row{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;background:#191815;border:1px solid var(--border)}
+  .vol-label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .vol-slider{flex:1;accent-color:var(--accent);height:5px;cursor:pointer}
+  .vol-pct{font-size:11px;font-weight:700;color:var(--text);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#161512;padding:4px;border-radius:9px;border:1px solid var(--border)}
+  .mode-tab{padding:7px 8px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .mode-tab:hover{color:var(--text)}
+  .mode-tab.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
+  .mode-tab.friendly-tab.active{background:#1d3930;border-color:#3b9470;color:#86efac}
+  .friendly-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(31,53,48,.35);border:1px solid #2e5948}
+  .friendly-box.show{display:flex}
+  .friendly-hint{font-size:11px;line-height:1.4;color:#a7d9c2}
 </style>
 </head>
 <body>
@@ -287,6 +303,7 @@
     <div class="pills">
       <span id="scorePill" class="pill score">G:0 B:0 M:0</span>
       <span id="gamePill" class="pill">Maç 0/0</span>
+      <span id="modePill" class="pill friendly" style="display:none">🤝 Dostluk</span>
       <span id="accPill" class="pill">%--</span>
       <button id="installBtn" class="icon-btn install" type="button" title="Uygulama olarak yükle" style="display:none">📲</button>
       <button id="ctrlToggleBtn" class="icon-btn" type="button" title="Canlı kontrol ayarları">⚙️</button>
@@ -302,7 +319,8 @@
     <div class="status-actions">
       <button id="resultReopenBtn" class="result-reopen-btn" type="button" title="Maç sonucunu tekrar göster">🏆 Sonuç</button>
       <span id="moveMeta" class="move-meta">--</span>
-      <button id="quickLaunchBtn" class="btn-mini launch" type="button" title="Botu siteden başlat" style="display:none">🚀 Başlat</button>
+      <button id="quickLaunchBtn" class="btn-mini launch" type="button" title="Normal maç başlat" style="display:none">🚀 Başlat</button>
+      <button id="quickFriendlyBtn" class="btn-mini friendly" type="button" title="Dostluk maçı başlat" style="display:none">🤝 Dostluk</button>
       <a id="directTunnelBtn" class="btn-mini warn" href="#" target="_blank" rel="noopener" style="display:none">Tüneli Aç ↗</a>
       <button id="refreshBtn" class="btn-mini" type="button" title="Aktif yayını şimdi kontrol et">Yenile</button>
     </div>
@@ -315,6 +333,13 @@
         <span id="ctrlModeBadge" class="ctrl-badge off">Çevrimdışı</span>
         <button id="ctrlLockBtn" class="btn-mini" type="button" style="display:none" title="Şifreyi temizle ve kilitle">🔒 Kilitle</button>
       </div>
+    </div>
+
+    <div class="vol-row">
+      <span class="vol-label">🔊 Hamle Sesi</span>
+      <input id="volSlider" class="vol-slider" type="range" min="25" max="200" step="5" value="125">
+      <span id="volPct" class="vol-pct">%125</span>
+      <button id="volTestBtn" class="btn-mini" type="button" title="Sesi test et">Test</button>
     </div>
 
     <div id="ctrlLockView" class="ctrl-lock-view">
@@ -330,6 +355,37 @@
         <span>🚀 Uzaktan Bot Başlat (GitHub Actions)</span>
         <span id="launchTargetRepo" style="font-size:10px;color:var(--muted)"></span>
       </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button id="tabModeNormal" class="mode-tab active" type="button" role="tab">⚔️ Normal Maç</button>
+        <button id="tabModeFriendly" class="mode-tab friendly-tab" type="button" role="tab">🤝 Dostluk Maçı</button>
+      </div>
+
+      <div id="friendlyOptionsBox" class="friendly-box">
+        <div class="ctrl-grid">
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="friendlyMethod"><span>Bağlantı Yöntemi</span></label>
+            <select id="friendlyMethod" class="ctrl-select">
+              <option value="friend_accept">📥 Gelen Daveti Kabul Et</option>
+              <option value="friend_link">🔗 Davet Linki ile Katıl</option>
+              <option value="friend_challenge">⚔️ Kullanıcıya Meydan Oku</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="friendlyRated"><span>Puanlama</span></label>
+            <select id="friendlyRated" class="ctrl-select">
+              <option value="casual">Puansız (Dostluk)</option>
+              <option value="rated">Puanlı</option>
+            </select>
+          </div>
+          <div class="ctrl-field full">
+            <label class="ctrl-label" for="friendlyTarget"><span id="friendlyTargetLabel">Arkadaş Kullanıcı Adı (opsiyonel)</span></label>
+            <input id="friendlyTarget" class="ctrl-input" type="text" placeholder="Boş bırakırsanız gelen ilk daveti kabul eder">
+          </div>
+        </div>
+        <div id="friendlyHint" class="friendly-hint">Bot hesaba giriş yapar ve arkadaşının gönderdiği dostluk davetini otomatik kabul eder.</div>
+      </div>
+
       <div class="ctrl-grid">
         <div class="ctrl-field">
           <label class="ctrl-label" for="launchSite"><span>Satranç Sitesi</span></label>
@@ -372,7 +428,7 @@
           <input id="launchMaxThink" class="ctrl-input" type="number" step="0.1" min="0.2" max="30" value="5.5">
         </div>
         <div class="ctrl-field full">
-          <button id="ctrlLaunchBtn" class="ctrl-btn primary" type="button">🚀 Botu Başlat</button>
+          <button id="ctrlLaunchBtn" class="ctrl-btn primary" type="button">🚀 Normal Maç Başlat</button>
         </div>
       </div>
       <a id="launchRunLink" class="launch-link" href="#" target="_blank" rel="noopener">GitHub Actions çalışmasını aç ↗</a>
@@ -771,24 +827,49 @@ const WakeLockMgr = (() => {
   return { acquire, release, toggle, isSupported, isEnabled, isActive, setListener };
 })();
 
-// ===================== SES MOTORU (WEB AUDIO API) =====================
+// ===================== SES MOTORU (WEB AUDIO API - GÜÇLENDİRİLMİŞ) =====================
 const SoundFX = (() => {
   let ctx = null;
+  let masterGain = null;
+  let compressor = null;
   let enabled = true;
+  let volume = 1.25; // Varsayılan %125 (mobil hoparlörlerde net ve tok duyulsun)
   try {
     const saved = localStorage.getItem("chess_panel_sound");
     if (saved === "0") enabled = false;
+    const savedVol = parseFloat(localStorage.getItem("chess_panel_volume"));
+    if (!Number.isNaN(savedVol) && savedVol >= 0.2 && savedVol <= 2.0) {
+      volume = savedVol;
+    }
   } catch (e) {}
 
   function ensureCtx() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
+      if (AC) {
+        ctx = new AC();
+        compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-8, ctx.currentTime);
+        compressor.knee.setValueAtTime(12, ctx.currentTime);
+        compressor.ratio.setValueAtTime(8, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+        compressor.release.setValueAtTime(0.08, ctx.currentTime);
+
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(volume, ctx.currentTime);
+
+        masterGain.connect(compressor);
+        compressor.connect(ctx.destination);
+      }
     }
     if (ctx && ctx.state === "suspended") {
       ctx.resume().catch(() => {});
     }
     return ctx;
+  }
+
+  function outNode(c) {
+    return masterGain || c.destination;
   }
 
   function unlock() {
@@ -801,7 +882,7 @@ const SoundFX = (() => {
     const buf = c.createBuffer(1, len, c.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.42));
     }
     const src = c.createBufferSource();
     src.buffer = buf;
@@ -811,12 +892,12 @@ const SoundFX = (() => {
     filt.Q.setValueAtTime(q, startTime);
     const g = c.createGain();
     g.gain.setValueAtTime(gainVal, startTime);
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
     src.connect(filt);
     filt.connect(g);
-    g.connect(c.destination);
+    g.connect(outNode(c));
     src.start(startTime);
-    src.stop(startTime + duration + 0.01);
+    src.stop(startTime + duration + 0.015);
   }
 
   function tone(c, startTime, duration, fStart, fEnd, gainVal, type = "triangle") {
@@ -825,34 +906,38 @@ const SoundFX = (() => {
     osc.type = type;
     osc.frequency.setValueAtTime(fStart, startTime);
     if (fEnd !== fStart) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(25, fEnd), startTime + duration);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd), startTime + duration);
     }
     g.gain.setValueAtTime(gainVal, startTime);
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
     osc.connect(g);
-    g.connect(c.destination);
+    g.connect(outNode(c));
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.01);
+    osc.stop(startTime + duration + 0.015);
   }
 
   function playWoodTap(vol = 1.0, offset = 0) {
     const c = ensureCtx();
     if (!c || c.state !== "running") return;
     const t = c.currentTime + offset;
-    noiseBurst(c, t, 0.042, 920, 1.8, 0.28 * vol, "bandpass");
-    tone(c, t, 0.055, 250, 92, 0.24 * vol, "triangle");
+    // 1) Keskin ahşap vuruş atağı (telefon hoparlöründe net duyulan orta-üst frekans)
+    noiseBurst(c, t, 0.032, 1850, 0.85, 1.15 * vol, "bandpass");
+    // 2) Tok tahta gövde tınısı
+    noiseBurst(c, t, 0.068, 780, 1.0, 1.05 * vol, "lowpass");
+    tone(c, t, 0.072, 320, 105, 0.95 * vol, "triangle");
+    tone(c, t, 0.045, 640, 230, 0.55 * vol, "sine");
   }
 
   function playCapture(vol = 1.0) {
     const c = ensureCtx();
     if (!c || c.state !== "running") return;
     const t = c.currentTime;
-    // 1. Taşların çarpışma tıkırtısı
-    noiseBurst(c, t, 0.036, 1750, 1.5, 0.36 * vol, "bandpass");
-    tone(c, t, 0.045, 390, 145, 0.26 * vol, "triangle");
-    // 2. Tahtaya tok oturuş + düşen taş vuruşu
-    noiseBurst(c, t + 0.042, 0.068, 620, 1.1, 0.42 * vol, "lowpass");
-    tone(c, t + 0.042, 0.085, 195, 62, 0.34 * vol, "sine");
+    // 1) Taşların sert çarpışma şaklaması
+    noiseBurst(c, t, 0.038, 2200, 0.8, 1.35 * vol, "bandpass");
+    tone(c, t, 0.052, 460, 155, 0.92 * vol, "triangle");
+    // 2) Tahtaya ağır oturuş
+    noiseBurst(c, t + 0.038, 0.082, 720, 1.0, 1.30 * vol, "lowpass");
+    tone(c, t + 0.038, 0.098, 235, 72, 1.05 * vol, "sine");
   }
 
   function playCheck(isCapture, vol = 1.0) {
@@ -860,14 +945,14 @@ const SoundFX = (() => {
     else playWoodTap(vol);
     const c = ensureCtx();
     if (!c || c.state !== "running") return;
-    const t = c.currentTime + 0.055;
-    tone(c, t, 0.17, 880, 860, 0.15 * vol, "sine");
-    tone(c, t + 0.015, 0.19, 1320, 1300, 0.09 * vol, "triangle");
+    const t = c.currentTime + 0.052;
+    tone(c, t, 0.19, 987.77, 960, 0.55 * vol, "sine");
+    tone(c, t + 0.016, 0.21, 1479.98, 1450, 0.38 * vol, "triangle");
   }
 
   function playCastle(vol = 1.0) {
-    playWoodTap(vol * 0.92, 0);
-    playWoodTap(vol * 0.85, 0.085);
+    playWoodTap(vol * 1.0, 0);
+    playWoodTap(vol * 0.92, 0.088);
   }
 
   function playPromote(isCapture, vol = 1.0) {
@@ -875,9 +960,10 @@ const SoundFX = (() => {
     else playWoodTap(vol);
     const c = ensureCtx();
     if (!c || c.state !== "running") return;
-    const t = c.currentTime + 0.06;
-    tone(c, t, 0.11, 587.3, 587.3, 0.12 * vol, "sine");
-    tone(c, t + 0.075, 0.16, 880, 880, 0.14 * vol, "sine");
+    const t = c.currentTime + 0.055;
+    tone(c, t, 0.12, 587.33, 587.33, 0.46 * vol, "sine");
+    tone(c, t + 0.075, 0.14, 880.0, 880.0, 0.48 * vol, "sine");
+    tone(c, t + 0.15, 0.20, 1174.66, 1174.66, 0.50 * vol, "sine");
   }
 
   function playGameOver(toneName, reasonCode = "") {
@@ -886,35 +972,34 @@ const SoundFX = (() => {
     if (!c || c.state !== "running") return;
     let t = c.currentTime;
     if (reasonCode === "timeout") {
-      // Dijital süre doldu alarm bip'leri
-      tone(c, t, 0.08, 1046.5, 1046.5, 0.12, "square");
-      tone(c, t + 0.11, 0.08, 1046.5, 1046.5, 0.12, "square");
-      t += 0.22;
+      tone(c, t, 0.09, 1046.5, 1046.5, 0.42, "square");
+      tone(c, t + 0.12, 0.09, 1046.5, 1046.5, 0.42, "square");
+      t += 0.24;
     } else if (reasonCode === "abandon") {
-      tone(c, t, 0.10, 620, 410, 0.10, "sine");
-      t += 0.13;
+      tone(c, t, 0.11, 620, 410, 0.38, "sine");
+      t += 0.14;
     }
 
     if (toneName === "win") {
-      tone(c, t, 0.15, 523.25, 523.25, 0.13, "sine");
-      tone(c, t + 0.10, 0.20, 659.25, 659.25, 0.13, "sine");
-      tone(c, t + 0.20, 0.28, 783.99, 783.99, 0.14, "sine");
+      tone(c, t, 0.16, 523.25, 523.25, 0.45, "sine");
+      tone(c, t + 0.10, 0.21, 659.25, 659.25, 0.46, "sine");
+      tone(c, t + 0.20, 0.30, 783.99, 783.99, 0.48, "sine");
       if (reasonCode === "checkmate" || reasonCode === "resign") {
-        tone(c, t + 0.30, 0.42, 1046.5, 1046.5, 0.15, "sine");
+        tone(c, t + 0.30, 0.44, 1046.5, 1046.5, 0.52, "sine");
       }
     } else if (toneName === "loss") {
-      tone(c, t, 0.18, 392.0, 370.0, 0.13, "triangle");
-      tone(c, t + 0.15, 0.22, 329.63, 311.13, 0.13, "triangle");
-      tone(c, t + 0.31, 0.40, 261.63, 240.0, 0.14, "triangle");
+      tone(c, t, 0.19, 392.0, 370.0, 0.44, "triangle");
+      tone(c, t + 0.15, 0.23, 329.63, 311.13, 0.44, "triangle");
+      tone(c, t + 0.31, 0.42, 261.63, 240.0, 0.46, "triangle");
     } else {
-      tone(c, t, 0.16, 440, 440, 0.10, "sine");
-      tone(c, t + 0.14, 0.28, 523.25, 523.25, 0.10, "sine");
+      tone(c, t, 0.17, 440, 440, 0.38, "sine");
+      tone(c, t + 0.14, 0.30, 523.25, 523.25, 0.40, "sine");
     }
   }
 
   function playForMove(entry, soft = false) {
     if (!enabled || !entry) return;
-    const vol = soft ? 0.65 : 1.0;
+    const vol = soft ? 0.72 : 1.0;
     const isCap = Boolean(entry.cap);
     const isChk = Boolean(entry.check);
     const isCastle = Boolean(entry.castle);
@@ -927,13 +1012,28 @@ const SoundFX = (() => {
   }
 
   function isEnabled() { return enabled; }
+  function getVolume() { return volume; }
+
+  function setVolume(val, testTap = false) {
+    const v = Math.max(0.2, Math.min(2.0, Number(val) || 1.25));
+    volume = v;
+    try { localStorage.setItem("chess_panel_volume", String(v)); } catch (e) {}
+    const c = ensureCtx();
+    if (masterGain && c) {
+      masterGain.gain.setValueAtTime(v, c.currentTime);
+    }
+    if (testTap && enabled) {
+      setTimeout(() => playWoodTap(0.9), 20);
+    }
+    return volume;
+  }
 
   function toggle() {
     enabled = !enabled;
     try { localStorage.setItem("chess_panel_sound", enabled ? "1" : "0"); } catch (e) {}
     if (enabled) {
       ensureCtx();
-      setTimeout(() => playWoodTap(0.55), 30);
+      setTimeout(() => playWoodTap(0.8), 30);
     }
     return enabled;
   }
@@ -942,7 +1042,7 @@ const SoundFX = (() => {
   window.addEventListener("touchstart", unlock, { passive: true });
   window.addEventListener("keydown", unlock, { passive: true });
 
-  return { playForMove, playGameOver, isEnabled, toggle, unlock };
+  return { playForMove, playGameOver, playWoodTap, isEnabled, getVolume, setVolume, toggle, unlock };
 })();
 
 // ===================== TAHTA, ANİMASYON VE İNCELEME MOTORU =====================
@@ -1443,6 +1543,11 @@ function render(s) {
   document.getElementById("scorePill").textContent = `G:${s.wins || 0} B:${s.draws || 0} M:${s.losses || 0}`;
   document.getElementById("gamePill").textContent = `Maç ${s.game_idx}/${s.max_games}`;
   document.getElementById("accPill").textContent = `%${s.accuracy_profile}`;
+  const modePill = document.getElementById("modePill");
+  if (modePill) {
+    const isFr = s.game_mode && s.game_mode !== "normal";
+    modePill.style.display = isFr ? "inline-block" : "none";
+  }
 
   const statusEl = document.getElementById("statusText");
   statusEl.textContent = s.status || "Hazır";
@@ -1609,6 +1714,33 @@ function initControls() {
     });
   }
   WakeLockMgr.acquire();
+
+  const volSlider = document.getElementById("volSlider");
+  const volPct = document.getElementById("volPct");
+  const volTestBtn = document.getElementById("volTestBtn");
+  const syncVolUI = () => {
+    const pct = Math.round(SoundFX.getVolume() * 100);
+    if (volSlider) volSlider.value = String(pct);
+    if (volPct) volPct.textContent = `%${pct}`;
+  };
+  syncVolUI();
+  if (volSlider) {
+    volSlider.addEventListener("input", () => {
+      const pct = parseInt(volSlider.value, 10) || 125;
+      if (volPct) volPct.textContent = `%${pct}`;
+      SoundFX.setVolume(pct / 100, false);
+    });
+    volSlider.addEventListener("change", () => {
+      const pct = parseInt(volSlider.value, 10) || 125;
+      SoundFX.setVolume(pct / 100, true);
+    });
+  }
+  if (volTestBtn) {
+    volTestBtn.addEventListener("click", () => {
+      SoundFX.unlock();
+      SoundFX.playWoodTap(1.0);
+    });
+  }
 
   const soundBtn = document.getElementById("soundBtn");
   const syncSoundBtn = () => {
@@ -2142,6 +2274,46 @@ function setLaunchRunLink(url, text = "GitHub Actions çalışmasını aç ↗")
   }
 }
 
+let selectedLaunchTab = "normal"; // "normal" | "friendly"
+
+function updateFriendlyMethodUI() {
+  const methodEl = document.getElementById("friendlyMethod");
+  const lblEl = document.getElementById("friendlyTargetLabel");
+  const inpEl = document.getElementById("friendlyTarget");
+  const hintEl = document.getElementById("friendlyHint");
+  if (!methodEl || !lblEl || !inpEl || !hintEl) return;
+
+  const m = methodEl.value;
+  if (m === "friend_link") {
+    lblEl.textContent = "Davet Linki (Lichess veya Chess.com)";
+    inpEl.placeholder = "https://lichess.org/... veya https://www.chess.com/play/...";
+    hintEl.textContent = "Arkadaşının oluşturduğu dostluk maçı linkini yapıştır; bot doğrudan o maça katılır (siteyi linkten otomatik seçer).";
+  } else if (m === "friend_challenge") {
+    lblEl.textContent = "Arkadaş Kullanıcı Adı";
+    inpEl.placeholder = "Örn: arkadas_kullanici";
+    hintEl.textContent = "Bot seçtiğin sitede bu kullanıcıya dostluk maçı daveti gönderir (arkadaşın önce davet atarsa onu da kabul eder).";
+  } else {
+    lblEl.textContent = "Arkadaş Kullanıcı Adı (opsiyonel)";
+    inpEl.placeholder = "Boş bırakırsanız gelen ilk daveti kabul eder";
+    hintEl.textContent = "Bot hesaba giriş yapar ve arkadaşının gönderdiği dostluk davetini otomatik kabul eder (çoklu maçta rövanş destekli).";
+  }
+}
+
+function setLaunchTab(tabName) {
+  selectedLaunchTab = (tabName === "friendly") ? "friendly" : "normal";
+  const tabN = document.getElementById("tabModeNormal");
+  const tabF = document.getElementById("tabModeFriendly");
+  const fBox = document.getElementById("friendlyOptionsBox");
+  const btn = document.getElementById("ctrlLaunchBtn");
+  if (tabN) tabN.classList.toggle("active", selectedLaunchTab === "normal");
+  if (tabF) tabF.classList.toggle("active", selectedLaunchTab === "friendly");
+  if (fBox) fBox.classList.toggle("show", selectedLaunchTab === "friendly");
+  if (btn && !btn.disabled) {
+    btn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
+  }
+  updateFriendlyMethodUI();
+}
+
 function loadLaunchPrefs() {
   try {
     const raw = localStorage.getItem("chess_panel_launch_prefs");
@@ -2153,7 +2325,12 @@ function loadLaunchPrefs() {
     if (p.games) document.getElementById("launchGames").value = p.games;
     if (p.minT) document.getElementById("launchMinThink").value = p.minT;
     if (p.maxT) document.getElementById("launchMaxThink").value = p.maxT;
+    if (p.fMethod && document.getElementById("friendlyMethod")) document.getElementById("friendlyMethod").value = p.fMethod;
+    if (p.fRated && document.getElementById("friendlyRated")) document.getElementById("friendlyRated").value = p.fRated;
+    if (p.fTarget && document.getElementById("friendlyTarget")) document.getElementById("friendlyTarget").value = p.fTarget;
+    if (p.tab) setLaunchTab(p.tab);
   } catch (e) {}
+  updateFriendlyMethodUI();
 }
 
 function saveLaunchPrefs(p) {
@@ -2162,13 +2339,21 @@ function saveLaunchPrefs(p) {
 
 function updateQuickLaunchButton() {
   const btn = document.getElementById("quickLaunchBtn");
-  if (!btn) return;
+  const fBtn = document.getElementById("quickFriendlyBtn");
+  const metaEl = document.getElementById("moveMeta");
   const show = !isBotOnline;
-  btn.style.display = show ? "inline-flex" : "none";
-  if (launchWatchUntil > Date.now() && !isBotOnline) {
-    btn.textContent = "⏳ Başlatılıyor";
-  } else {
-    btn.textContent = "🚀 Başlat";
+  const launching = launchWatchUntil > Date.now() && !isBotOnline;
+  if (btn) {
+    btn.style.display = show ? "inline-flex" : "none";
+    btn.textContent = launching ? "⏳ Başlatılıyor" : "🚀 Başlat";
+  }
+  if (fBtn) {
+    fBtn.style.display = (show && !launching) ? "inline-flex" : "none";
+  }
+  if (metaEl && show && metaEl.textContent === "--") {
+    metaEl.style.display = "none";
+  } else if (metaEl) {
+    metaEl.style.display = "inline";
   }
 }
 
@@ -2428,7 +2613,7 @@ async function launchBotFromVault() {
     return;
   }
 
-  const site = document.getElementById("launchSite").value;
+  let site = document.getElementById("launchSite").value;
   const tc = document.getElementById("launchTc").value;
   const acc = document.getElementById("launchAcc").value;
   const gamesNum = Math.max(1, Math.min(50, parseInt(document.getElementById("launchGames").value, 10) || 1));
@@ -2437,6 +2622,31 @@ async function launchBotFromVault() {
   if (Number.isNaN(minT) || Number.isNaN(maxT) || minT < 0.2 || maxT < 0.2) {
     setCtrlMsg("Geçerli düşünme süresi girin (en az 0.2 sn).", "err");
     return;
+  }
+
+  const isFriendly = (selectedLaunchTab === "friendly");
+  const fMethod = document.getElementById("friendlyMethod") ? document.getElementById("friendlyMethod").value : "friend_accept";
+  const fRated = document.getElementById("friendlyRated") ? document.getElementById("friendlyRated").value : "casual";
+  const fTarget = document.getElementById("friendlyTarget") ? document.getElementById("friendlyTarget").value.trim() : "";
+
+  if (isFriendly) {
+    if (fMethod === "friend_link") {
+      if (!fTarget || !/^https?:\/\//i.test(fTarget)) {
+        setCtrlMsg("Lütfen geçerli bir davet linki (https://...) yapıştırın.", "err");
+        return;
+      }
+      const low = fTarget.toLowerCase();
+      if (low.includes("lichess.org")) {
+        site = "lichess.org";
+        document.getElementById("launchSite").value = site;
+      } else if (low.includes("chess.com")) {
+        site = "chess.com";
+        document.getElementById("launchSite").value = site;
+      }
+    } else if (fMethod === "friend_challenge" && !fTarget) {
+      setCtrlMsg("Lütfen meydan okunacak arkadaşın kullanıcı adını girin.", "err");
+      return;
+    }
   }
 
   const launchBtn = document.getElementById("ctrlLaunchBtn");
@@ -2461,9 +2671,29 @@ async function launchBotFromVault() {
     }
 
     // 2) workflow_dispatch tetikle
-    if (launchBtn) launchBtn.textContent = "🚀 Başlatılıyor...";
+    if (launchBtn) launchBtn.textContent = isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...";
     setCtrlMsg("GitHub Actions başlatma isteği gönderiliyor...");
-    saveLaunchPrefs({ site, tc, acc, games: gamesNum, minT, maxT });
+    saveLaunchPrefs({
+      tab: selectedLaunchTab,
+      site, tc, acc, games: gamesNum, minT, maxT,
+      fMethod, fRated,
+      fTarget: fMethod === "friend_link" ? "" : fTarget
+    });
+
+    const inputsPayload = {
+      site: site,
+      time_control: tc,
+      max_games: String(gamesNum),
+      accuracy_profile: acc,
+      min_think_sec: String(minT),
+      max_think_sec: String(maxT),
+      live_view: "true"
+    };
+    if (isFriendly) {
+      inputsPayload.game_mode = fMethod;
+      inputsPayload.friend_target = fTarget;
+      inputsPayload.friendly_rated = fRated;
+    }
 
     const wf = encodeURIComponent(unlockedVault.workflow || "run-bot.yml");
     const dispatchUrl = `https://api.github.com/repos/${unlockedVault.repo}/actions/workflows/${wf}/dispatches`;
@@ -2477,26 +2707,23 @@ async function launchBotFromVault() {
       },
       body: JSON.stringify({
         ref: unlockedVault.ref || "main",
-        inputs: {
-          site: site,
-          time_control: tc,
-          max_games: String(gamesNum),
-          accuracy_profile: acc,
-          min_think_sec: String(minT),
-          max_think_sec: String(maxT),
-          live_view: "true"
-        }
+        inputs: inputsPayload
       })
     });
 
     if (res.status === 204 || res.ok) {
       launchStartedAt = Date.now();
-      launchWatchUntil = Date.now() + 210000; // 3.5 dk boyunca hızlı takip
+      launchWatchUntil = Date.now() + 210000;
       launchCooldownUntil = Date.now() + 20000;
       lastLaunchRunCheck = 0;
       setLaunchRunLink(`https://github.com/${unlockedVault.repo}/actions`, "GitHub Actions sekmesini aç ↗");
-      setCtrlMsg("✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)...", "ok");
-      setOfflineStatus("Bot başlatılıyor (GitHub Actions)... ~30 sn");
+      setCtrlMsg(
+        isFriendly
+          ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
+          : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)...",
+        "ok"
+      );
+      setOfflineStatus(isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn");
       updateControlLockUI();
       if (pollTimer) clearTimeout(pollTimer);
       schedulePoll(4000);
@@ -2509,7 +2736,9 @@ async function launchBotFromVault() {
       errMsg = errJson.message || "";
     } catch (e) {}
 
-    if (res.status === 401) {
+    if (res.status === 422 && isFriendly) {
+      setCtrlMsg("Dostluk maçı için advanced-chess deposundaki .github/workflows/run-bot.yml dosyasını güncelleyin!", "err");
+    } else if (res.status === 401) {
       setCtrlMsg("LAUNCHER_PAT geçersiz veya süresi dolmuş! Yeni token ile kasayı güncelleyin.", "err");
     } else if (res.status === 403) {
       setCtrlMsg("LAUNCHER_PAT yetkisi yetersiz (advanced-chess için Actions: Read and write izni gerekli).", "err");
@@ -2523,11 +2752,10 @@ async function launchBotFromVault() {
   } finally {
     if (launchBtn) {
       launchBtn.disabled = false;
-      launchBtn.textContent = "🚀 Botu Başlat";
+      launchBtn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
     }
   }
 }
-
 async function openControlDrawer(focusPwd = false) {
   const toggleBtn = document.getElementById("ctrlToggleBtn");
   const drawer = document.getElementById("ctrlDrawer");
@@ -2566,7 +2794,40 @@ function initControlMenu() {
 
   const quickLaunchBtn = document.getElementById("quickLaunchBtn");
   if (quickLaunchBtn) {
-    quickLaunchBtn.addEventListener("click", () => openControlDrawer(true));
+    quickLaunchBtn.addEventListener("click", () => {
+      setLaunchTab("normal");
+      openControlDrawer(true);
+    });
+  }
+
+  const quickFriendlyBtn = document.getElementById("quickFriendlyBtn");
+  if (quickFriendlyBtn) {
+    quickFriendlyBtn.addEventListener("click", () => {
+      setLaunchTab("friendly");
+      openControlDrawer(true);
+    });
+  }
+
+  const tabN = document.getElementById("tabModeNormal");
+  const tabF = document.getElementById("tabModeFriendly");
+  if (tabN) tabN.addEventListener("click", () => setLaunchTab("normal"));
+  if (tabF) tabF.addEventListener("click", () => setLaunchTab("friendly"));
+
+  const fMethodEl = document.getElementById("friendlyMethod");
+  if (fMethodEl) fMethodEl.addEventListener("change", updateFriendlyMethodUI);
+
+  const fTargetEl = document.getElementById("friendlyTarget");
+  if (fTargetEl) {
+    fTargetEl.addEventListener("input", () => {
+      const val = fTargetEl.value.trim().toLowerCase();
+      if (val.includes("lichess.org/")) {
+        const siteEl = document.getElementById("launchSite");
+        if (siteEl) siteEl.value = "lichess.org";
+      } else if (val.includes("chess.com/")) {
+        const siteEl = document.getElementById("launchSite");
+        if (siteEl) siteEl.value = "chess.com";
+      }
+    });
   }
 
   const unlockBtn = document.getElementById("ctrlUnlockBtn");
