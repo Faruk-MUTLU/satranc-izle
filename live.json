@@ -1,8 +1,8 @@
 {
-  "online": true,
-  "url": "https://64eede237b5b9a.app.lhr.life",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797257217
+  "updated_at": 1797257265
 }
