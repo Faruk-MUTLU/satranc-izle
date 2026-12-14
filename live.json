@@ -4,5 +4,21 @@
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797258384
+  "updated_at": 1797258543,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797258542,
+    "game_idx": 1,
+    "max_games": 3,
+    "outcome": "Kaybettin",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "loss",
+    "opp_name": "nobitadeptrainhat",
+    "opp_rating": "1873",
+    "wins": 0,
+    "draws": 0,
+    "losses": 1,
+    "site": "Chess.com"
+  }
 }
