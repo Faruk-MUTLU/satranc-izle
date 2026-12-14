@@ -1,24 +1,8 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://95d702a379a0c9.app.lhr.life",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797259453,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797259441,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kazandın",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "zbcounter1",
-    "opp_rating": "1868",
-    "wins": 2,
-    "draws": 0,
-    "losses": 1,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797267675
 }
