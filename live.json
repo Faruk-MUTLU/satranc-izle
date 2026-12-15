@@ -1,10 +1,10 @@
 {
-  "online": true,
-  "url": "https://staffing-rebel-maine-surround.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797314194,
+  "updated_at": 1797314205,
   "last_result": {
     "id": 2,
     "finished_at": 1797314194,
