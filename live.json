@@ -4,5 +4,21 @@
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797343139
+  "updated_at": 1797344083,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797344083,
+    "game_idx": 1,
+    "max_games": 2,
+    "outcome": "Kazandın",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "win",
+    "opp_name": "NguyenHoangVietDuc",
+    "opp_rating": "1903",
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "site": "Chess.com"
+  }
 }
