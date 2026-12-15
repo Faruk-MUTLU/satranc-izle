@@ -4,5 +4,21 @@
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797358262
+  "updated_at": 1797358595,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797358594,
+    "game_idx": 1,
+    "max_games": 3,
+    "outcome": "Kaybettin",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "loss",
+    "opp_name": "InductiveMiracle",
+    "opp_rating": "1983",
+    "wins": 0,
+    "draws": 0,
+    "losses": 1,
+    "site": "Chess.com"
+  }
 }
