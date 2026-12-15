@@ -294,6 +294,84 @@
   .friendly-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(31,53,48,.35);border:1px solid #2e5948}
   .friendly-box.show{display:flex}
   .friendly-hint{font-size:11px;line-height:1.4;color:#a7d9c2}
+
+  /* ===== ANA SEKME ÇUBUĞU (CANLI / BOTLA OYNA / DERSLER) ===== */
+  .app-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
+  .app-nav-btn{padding:8px 6px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+  .app-nav-btn:hover{color:var(--text);background:#282622}
+  .app-nav-btn.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
+  .app-nav-btn.play-nav.active{background:#1f3447;border-color:#4b84b8;color:#bae6fd}
+  .app-nav-btn.learn-nav.active{background:#382c17;border-color:#b88a32;color:#fde68a}
+  .view-section{display:none;flex-direction:column;gap:9px}
+  .view-section.active{display:flex}
+
+  /* ===== ETKİLEŞİMLİ TAHTA (BOTLA OYNA & DERSLER) ===== */
+  .sq.interactive{cursor:pointer}
+  .sq.sel.light{background:#f5f682}
+  .sq.sel.dark{background:#b9ca43}
+  .sq.hint-from::before,.sq.hint-to::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;animation:hintPulse 1.1s ease-in-out infinite}
+  .sq.hint-from::before{box-shadow:inset 0 0 0 3px #38bdf8;background:rgba(56,189,248,.22)}
+  .sq.hint-to::before{box-shadow:inset 0 0 0 3px #facc15;background:rgba(250,204,21,.28)}
+  @keyframes hintPulse{0%,100%{opacity:.75}50%{opacity:1}}
+  .sq.legal-dot::after{content:"";position:absolute;left:50%;top:50%;width:28%;height:28%;border-radius:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.24);pointer-events:none;z-index:4}
+  .sq.legal-cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(0,0,0,.24);pointer-events:none;z-index:4}
+  .sq.wrong-flash{animation:sqWrong .42s ease-out}
+  @keyframes sqWrong{0%,100%{box-shadow:none}30%{box-shadow:inset 0 0 0 5px rgba(239,68,68,.9);background-color:rgba(239,68,68,.45)}}
+
+  /* Terfi seçim modalı */
+  .promo-overlay{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(15,14,12,.68);backdrop-filter:blur(3px)}
+  .promo-overlay.show{display:flex}
+  .promo-box{background:var(--card);border:1.5px solid #57534a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 16px 36px rgba(0,0,0,.65)}
+  .promo-title{font-size:12px;font-weight:700;color:#d6e8b8;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .promo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .promo-choice{width:56px;height:56px;border-radius:10px;border:1px solid var(--border);background:#2d2b27;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;transition:transform .12s,background .12s,border-color .12s}
+  .promo-choice:hover{background:#3a3832;border-color:var(--accent);transform:scale(1.06)}
+
+  /* Botla Oyna ayar ve koç kutusu */
+  .play-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 10px}
+  .play-toolbar-row{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+  .coach-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:#282622;color:var(--muted);cursor:pointer;user-select:none}
+  .coach-toggle.on{border-color:#b88a32;background:#3a2f16;color:#fde68a}
+  .coach-box{background:var(--card);border:1px solid #3c3930;border-left:3.5px solid var(--accent);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+  .coach-box.warn{border-left-color:#f59e0b;background:rgba(61,49,23,.55)}
+  .coach-box.good{border-left-color:#84cc16;background:rgba(38,52,25,.55)}
+  .coach-box.err{border-left-color:#ef4444;background:rgba(63,29,29,.55)}
+  .coach-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:#d6e8b8}
+  .coach-box.warn .coach-head{color:#fcd34d}
+  .coach-box.err .coach-head{color:#fca5a5}
+  .coach-text{font-size:12.5px;line-height:1.48;color:var(--text)}
+  .coach-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .play-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+
+  /* Dersler / Akademi Bölümü */
+  .learn-progress-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .learn-prog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+  .learn-prog-bar{height:8px;border-radius:999px;background:#161512;border:1px solid var(--border);overflow:hidden}
+  .learn-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#81b64c,#facc15);transition:width .35s ease}
+  .learn-cats{display:flex;gap:5px;flex-wrap:wrap}
+  .cat-chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:#282622;color:var(--muted);cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+  .cat-chip.active{background:#382c17;border-color:#b88a32;color:#fde68a}
+  .lesson-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:215px;overflow-y:auto;padding-right:2px}
+  .lesson-item{text-align:left;padding:8px 9px;border-radius:9px;border:1px solid var(--border);background:#1b1a17;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,background .15s}
+  .lesson-item:hover{background:#25231f;border-color:#4b473d}
+  .lesson-item.active{background:#28251a;border-color:#c89635;box-shadow:inset 0 0 0 1px rgba(250,204,21,.28)}
+  .lesson-item.done{border-color:#3f5c28}
+  .lesson-item-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;font-weight:700;color:var(--muted)}
+  .lesson-item-title{font-size:12px;font-weight:700;line-height:1.25;color:var(--text)}
+  .lesson-badge{font-size:9.5px;padding:1px 5px;border-radius:4px;background:#2d2b27;color:#c9c5bc}
+  .lesson-badge.done{background:#263419;color:#a9e36f}
+  .learn-actions{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+  @media (max-width:420px){
+    .lesson-list{grid-template-columns:1fr}
+    .play-actions,.learn-actions{grid-template-columns:1fr 1fr}
+  }
+
+  .principle-box{font-size:11.5px;line-height:1.45;color:#fde68a;background:rgba(184,138,50,.13);border:1px solid rgba(184,138,50,.35);border-radius:8px;padding:7px 9px}
+  .principle-box b{color:#fef08a}
+  .lvl-tag{font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:4px}
+  .lvl-tag.kolay{background:#1e3623;color:#86efac}
+  .lvl-tag.orta{background:#3b2f14;color:#fcd34d}
+  .lvl-tag.ileri{background:#3f1e2e;color:#f9a8d4}
 </style>
 </head>
 <body>
@@ -314,13 +392,19 @@
     </div>
   </div>
 
+  <div class="app-nav" role="tablist">
+    <button id="navLiveBtn" class="app-nav-btn active" type="button" role="tab">📡 Canlı İzle</button>
+    <button id="navPlayBtn" class="app-nav-btn play-nav" type="button" role="tab">🤖 Botla Oyna</button>
+    <button id="navLearnBtn" class="app-nav-btn learn-nav" type="button" role="tab">🎓 Dersler</button>
+  </div>
+
+  <div id="liveView" class="view-section active">
   <div class="status-bar">
     <span id="statusText" class="status-text">Bot bekleniyor...</span>
     <div class="status-actions">
       <button id="resultReopenBtn" class="result-reopen-btn" type="button" title="Maç sonucunu tekrar göster">🏆 Sonuç</button>
       <span id="moveMeta" class="move-meta">--</span>
-      <button id="quickLaunchBtn" class="btn-mini launch" type="button" title="Normal maç başlat" style="display:none">🚀 Başlat</button>
-      <button id="quickFriendlyBtn" class="btn-mini friendly" type="button" title="Dostluk maçı başlat" style="display:none">🤝 Dostluk</button>
+      <button id="quickLaunchBtn" class="btn-mini launch" type="button" title="Botu başlat (Normal veya Dostluk maçı)" style="display:none">🚀 Başlat</button>
       <a id="directTunnelBtn" class="btn-mini warn" href="#" target="_blank" rel="noopener" style="display:none">Tüneli Aç ↗</a>
       <button id="refreshBtn" class="btn-mini" type="button" title="Aktif yayını şimdi kontrol et">Yenile</button>
     </div>
@@ -543,6 +627,144 @@
     <div class="card-title"><span>Canlı Log</span><span id="turnInfo">--</span></div>
     <div id="logs" class="logs">Bot çalıştırıldığında bağlantı otomatik kurulacaktır.</div>
   </div>
+  </div><!-- /liveView -->
+
+  <!-- ==================== BOTLA OYNA BÖLÜMÜ ==================== -->
+  <div id="playView" class="view-section">
+    <div class="play-toolbar">
+      <div class="ctrl-field">
+        <label class="ctrl-label" for="playLevel"><span>Bot Seviyesi</span></label>
+        <select id="playLevel" class="ctrl-select">
+          <option value="easy">Kolay (~700 ELO)</option>
+          <option value="medium" selected>Orta (~1150 ELO)</option>
+          <option value="hard">İleri (~1500 ELO)</option>
+          <option value="master">Usta (~1850 ELO)</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label class="ctrl-label" for="playColor"><span>Rengin</span></label>
+        <select id="playColor" class="ctrl-select">
+          <option value="w" selected>⬜ Beyaz</option>
+          <option value="b">⬛ Siyah</option>
+          <option value="r">🎲 Rastgele</option>
+        </select>
+      </div>
+      <div class="play-toolbar-row">
+        <button id="playCoachToggle" class="coach-toggle on" type="button">🎓 Koç Modu: Açık</button>
+        <button id="playNewBtn" class="ctrl-btn primary" type="button">♟️ Yeni Maç</button>
+      </div>
+    </div>
+
+    <div class="eval-wrap">
+      <div class="eval-track"><div id="playEvalFill" class="eval-fill"></div></div>
+      <div id="playEvalNum" class="eval-num">0.0</div>
+    </div>
+
+    <div id="playCoachBox" class="coach-box">
+      <div class="coach-head">
+        <span id="playCoachTitle">🎓 Satranç Koçu</span>
+        <span id="playStatusPill" style="font-size:10.5px;color:var(--muted)">Senin sıran</span>
+      </div>
+      <div id="playCoachText" class="coach-text">Maça başlamak için tahtadaki bir taşına dokun! Koç Modu açıkken büyük hata yaparsan seni anında uyarırım.</div>
+      <div id="playCoachActions" class="coach-actions" style="display:none">
+        <button id="playBlunderUndoBtn" class="ctrl-btn warn" type="button">↩ Geri Al &amp; Tekrar Dene</button>
+        <button id="playBlunderKeepBtn" class="ctrl-btn" type="button">Devam Et</button>
+      </div>
+    </div>
+
+    <div class="player-row">
+      <div class="player-name"><span id="playTopDot" class="color-dot b"></span><span id="playTopName" class="player-label">Bot (Orta)</span><span id="playTopMat" class="mat-diff"></span></div>
+      <span id="playTopBadge" class="rating-pill">AI</span>
+    </div>
+
+    <div id="playBoardWrap" class="board-wrap">
+      <div id="playBoardSquares" class="board-squares"></div>
+      <div id="playBoardPieces" class="board-pieces"></div>
+      <div id="playBoardFx" class="board-fx"></div>
+      <div id="playPromoOverlay" class="promo-overlay">
+        <div class="promo-box">
+          <div class="promo-title">Terfi Taşı Seç</div>
+          <div id="playPromoGrid" class="promo-grid"></div>
+        </div>
+      </div>
+      <div id="playResultOverlay" class="result-overlay">
+        <div id="playResultCard" class="result-card win">
+          <button id="playResultCloseBtn" class="result-close" type="button" title="Kapat">✕</button>
+          <div id="playResultIconWrap" class="result-icon-wrap"></div>
+          <div id="playResultTitle" class="result-title">Kazandın!</div>
+          <div id="playResultReason" class="result-reason">Şah mat</div>
+          <div id="playResultScorePill" class="result-score-pill">1 - 0</div>
+          <button id="playRematchBtn" class="result-btn" type="button">♟️ Tekrar Oyna</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-row">
+      <div class="player-name"><span id="playBotDot" class="color-dot w"></span><span id="playBotName" class="player-label">Sen</span><span id="playBotMat" class="mat-diff"></span></div>
+      <span id="playBotBadge" class="rating-pill">Oyuncu</span>
+    </div>
+
+    <div class="play-actions">
+      <button id="playUndoBtn" class="ctrl-btn" type="button">↩ Geri Al</button>
+      <button id="playHintBtn" class="ctrl-btn warn" type="button">💡 İpucu</button>
+      <button id="playFlipBtn" class="ctrl-btn" type="button">⇅ Çevir</button>
+      <button id="playResignBtn" class="ctrl-btn danger" type="button">🏳 Teslim</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Maç Hamleleri</span><span id="playMoveCount">0 hamle</span></div>
+      <div id="playMoves" class="moves">Henüz hamle yok.</div>
+    </div>
+  </div><!-- /playView -->
+
+  <!-- ==================== DERSLER / SATRANÇ AKADEMİSİ BÖLÜMÜ ==================== -->
+  <div id="learnView" class="view-section">
+    <div class="learn-progress-card">
+      <div class="learn-prog-top">
+        <span>🎓 Satranç Akademisi</span>
+        <span id="learnProgText" style="color:#a9e36f">0 / 24 Tamamlandı</span>
+      </div>
+      <div class="learn-prog-bar"><div id="learnProgFill" class="learn-prog-fill"></div></div>
+      <div class="learn-cats" id="learnCats">
+        <button class="cat-chip active" data-cat="all" type="button">Tümü (24)</button>
+        <button class="cat-chip" data-cat="strateji" type="button">🧠 Strateji</button>
+        <button class="cat-chip" data-cat="taktik" type="button">⚔️ Taktik</button>
+        <button class="cat-chip" data-cat="mat" type="button">👑 Mat</button>
+        <button class="cat-chip" data-cat="acilis" type="button">📖 Açılış</button>
+        <button class="cat-chip" data-cat="oyunsonu" type="button">🏁 Oyun Sonu</button>
+        <button class="cat-chip" data-cat="ileri" type="button">🔥 İleri Seviye</button>
+      </div>
+      <div id="learnLessonList" class="lesson-list"></div>
+    </div>
+
+    <div id="learnCoachBox" class="coach-box">
+      <div class="coach-head">
+        <span id="learnLessonTitle">Ders Yükleniyor...</span>
+        <span id="learnStepBadge" class="ctrl-badge">Adım 1/2</span>
+      </div>
+      <div id="learnCoachText" class="coach-text"></div>
+      <div id="learnPrincipleBox" class="principle-box"></div>
+    </div>
+
+    <div id="learnBoardWrap" class="board-wrap">
+      <div id="learnBoardSquares" class="board-squares"></div>
+      <div id="learnBoardPieces" class="board-pieces"></div>
+      <div id="learnBoardFx" class="board-fx"></div>
+      <div id="learnPromoOverlay" class="promo-overlay">
+        <div class="promo-box">
+          <div class="promo-title">Terfi Taşı Seç</div>
+          <div id="learnPromoGrid" class="promo-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="learn-actions">
+      <button id="learnHintBtn" class="ctrl-btn warn" type="button">💡 İpucu</button>
+      <button id="learnRetryBtn" class="ctrl-btn" type="button">↺ Tekrarla</button>
+      <button id="learnPrevBtn" class="ctrl-btn" type="button">← Önceki</button>
+      <button id="learnNextBtn" class="ctrl-btn primary" type="button">Sonraki →</button>
+    </div>
+  </div><!-- /learnView -->
 </div>
 <div id="appToast" class="app-toast"></div>
 <script>
@@ -2389,16 +2611,12 @@ function saveLaunchPrefs(p) {
 
 function updateQuickLaunchButton() {
   const btn = document.getElementById("quickLaunchBtn");
-  const fBtn = document.getElementById("quickFriendlyBtn");
   const metaEl = document.getElementById("moveMeta");
   const show = !isBotOnline;
   const launching = launchWatchUntil > Date.now() && !isBotOnline;
   if (btn) {
     btn.style.display = show ? "inline-flex" : "none";
     btn.textContent = launching ? "⏳ Başlatılıyor" : "🚀 Başlat";
-  }
-  if (fBtn) {
-    fBtn.style.display = (show && !launching) ? "inline-flex" : "none";
   }
   if (metaEl && show && metaEl.textContent === "--") {
     metaEl.style.display = "none";
@@ -2853,15 +3071,6 @@ function initControlMenu() {
   const quickLaunchBtn = document.getElementById("quickLaunchBtn");
   if (quickLaunchBtn) {
     quickLaunchBtn.addEventListener("click", () => {
-      setLaunchTab("normal");
-      openControlDrawer(true);
-    });
-  }
-
-  const quickFriendlyBtn = document.getElementById("quickFriendlyBtn");
-  if (quickFriendlyBtn) {
-    quickFriendlyBtn.addEventListener("click", () => {
-      setLaunchTab("friendly");
       openControlDrawer(true);
     });
   }
@@ -3357,6 +3566,1611 @@ document.addEventListener("visibilitychange", () => {
 initControls();
 initControlMenu();
 discoverTunnel(true).then(() => poll());
+
+// ===================== YEREL SATRANÇ MOTORU (FIDE KURALLARI + AI) =====================
+const MiniChess = (() => {
+  const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const PIECE_TR = { p: "piyon", n: "at", b: "fil", r: "kale", q: "vezir", k: "şah" };
+
+  function idxToSq(idx) {
+    return FILES[idx & 7] + String(8 - (idx >> 3));
+  }
+  function sqToIdx(sq) {
+    if (!sq || sq.length < 2) return -1;
+    const c = FILES.indexOf(sq[0]);
+    const r = 8 - parseInt(sq[1], 10);
+    if (c < 0 || c > 7 || r < 0 || r > 7) return -1;
+    return (r << 3) | c;
+  }
+  function pieceColor(p) {
+    if (!p) return "";
+    return p === p.toUpperCase() ? "w" : "b";
+  }
+
+  class Game {
+    constructor(fen = START_FEN) {
+      this.loadFen(fen);
+    }
+
+    loadFen(fen) {
+      const parts = String(fen || START_FEN).trim().split(/\s+/);
+      this.board = new Array(64).fill("");
+      const rows = (parts[0] || START_BOARD_FEN).split("/");
+      for (let r = 0; r < 8; r++) {
+        let c = 0;
+        for (const ch of (rows[r] || "")) {
+          if (ch >= "1" && ch <= "8") {
+            c += parseInt(ch, 10);
+          } else {
+            this.board[(r << 3) | c] = ch;
+            c++;
+          }
+        }
+      }
+      this.turn = parts[1] === "b" ? "b" : "w";
+      this.castling = (parts[2] && parts[2] !== "-") ? parts[2] : "";
+      this.ep = (parts[3] && parts[3] !== "-") ? sqToIdx(parts[3]) : -1;
+      this.halfmove = parseInt(parts[4] || "0", 10) || 0;
+      this.fullmove = parseInt(parts[5] || "1", 10) || 1;
+      this.history = [];
+      this.posCounts = {};
+      this._recordPos(1);
+    }
+
+    clone() {
+      const g = new Game();
+      g.board = this.board.slice();
+      g.turn = this.turn;
+      g.castling = this.castling;
+      g.ep = this.ep;
+      g.halfmove = this.halfmove;
+      g.fullmove = this.fullmove;
+      g.history = [];
+      g.posCounts = Object.assign({}, this.posCounts);
+      return g;
+    }
+
+    boardFen() {
+      let out = "";
+      for (let r = 0; r < 8; r++) {
+        let empty = 0;
+        for (let c = 0; c < 8; c++) {
+          const p = this.board[(r << 3) | c];
+          if (!p) empty++;
+          else {
+            if (empty) { out += empty; empty = 0; }
+            out += p;
+          }
+        }
+        if (empty) out += empty;
+        if (r < 7) out += "/";
+      }
+      return out;
+    }
+
+    posKey() {
+      return `${this.boardFen()} ${this.turn} ${this.castling || "-"} ${this.ep >= 0 ? idxToSq(this.ep) : "-"}`;
+    }
+
+    fen() {
+      return `${this.posKey()} ${this.halfmove} ${this.fullmove}`;
+    }
+
+    _recordPos(delta) {
+      const k = this.posKey();
+      this.posCounts[k] = (this.posCounts[k] || 0) + delta;
+      if (this.posCounts[k] <= 0) delete this.posCounts[k];
+    }
+
+    findKing(color) {
+      const target = color === "w" ? "K" : "k";
+      for (let i = 0; i < 64; i++) {
+        if (this.board[i] === target) return i;
+      }
+      return -1;
+    }
+
+    isSquareAttacked(sq, byColor) {
+      const r = sq >> 3;
+      const c = sq & 7;
+      const b = this.board;
+
+      // Piyon saldırıları
+      const pSym = byColor === "w" ? "P" : "p";
+      const pRow = byColor === "w" ? r + 1 : r - 1;
+      if (pRow >= 0 && pRow < 8) {
+        if (c > 0 && b[(pRow << 3) | (c - 1)] === pSym) return true;
+        if (c < 7 && b[(pRow << 3) | (c + 1)] === pSym) return true;
+      }
+
+      // At saldırıları
+      const nSym = byColor === "w" ? "N" : "n";
+      const nDr = [-2, -2, -1, -1, 1, 1, 2, 2];
+      const nDc = [-1, 1, -2, 2, -2, 2, -1, 1];
+      for (let i = 0; i < 8; i++) {
+        const nr = r + nDr[i], nc = c + nDc[i];
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[(nr << 3) | nc] === nSym) return true;
+      }
+
+      // Şah saldırıları
+      const kSym = byColor === "w" ? "K" : "k";
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const kr = r + dr, kc = c + dc;
+          if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8 && b[(kr << 3) | kc] === kSym) return true;
+        }
+      }
+
+      // Kale / Vezir (yatay & dikey)
+      const rSym = byColor === "w" ? "R" : "r";
+      const qSym = byColor === "w" ? "Q" : "q";
+      const ortho = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (let d = 0; d < 4; d++) {
+        let nr = r + ortho[d][0], nc = c + ortho[d][1];
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const p = b[(nr << 3) | nc];
+          if (p) {
+            if (p === rSym || p === qSym) return true;
+            break;
+          }
+          nr += ortho[d][0];
+          nc += ortho[d][1];
+        }
+      }
+
+      // Fil / Vezir (çaprazlar)
+      const bSym = byColor === "w" ? "B" : "b";
+      const diag = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      for (let d = 0; d < 4; d++) {
+        let nr = r + diag[d][0], nc = c + diag[d][1];
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const p = b[(nr << 3) | nc];
+          if (p) {
+            if (p === bSym || p === qSym) return true;
+            break;
+          }
+          nr += diag[d][0];
+          nc += diag[d][1];
+        }
+      }
+      return false;
+    }
+
+    inCheck(color = this.turn) {
+      const kSq = this.findKing(color);
+      if (kSq < 0) return false;
+      return this.isSquareAttacked(kSq, color === "w" ? "b" : "w");
+    }
+
+    _pushRaw(m) {
+      const b = this.board;
+      const undo = {
+        m,
+        castling: this.castling,
+        ep: this.ep,
+        halfmove: this.halfmove,
+        fullmove: this.fullmove,
+        turn: this.turn
+      };
+
+      const moving = b[m.from];
+      b[m.from] = "";
+      if (m.ep) {
+        b[m.capSq] = "";
+      }
+      b[m.to] = m.promo ? (this.turn === "w" ? m.promo.toUpperCase() : m.promo) : moving;
+
+      if (m.castle) {
+        if (m.to === 62) { b[61] = b[63]; b[63] = ""; }
+        else if (m.to === 58) { b[59] = b[56]; b[56] = ""; }
+        else if (m.to === 6) { b[5] = b[7]; b[7] = ""; }
+        else if (m.to === 2) { b[3] = b[0]; b[0] = ""; }
+      }
+
+      // Rok haklarını güncelle
+      if (this.castling) {
+        let c = this.castling;
+        if (moving === "K") c = c.replace("K", "").replace("Q", "");
+        else if (moving === "k") c = c.replace("k", "").replace("q", "");
+        if (m.from === 63 || m.to === 63) c = c.replace("K", "");
+        if (m.from === 56 || m.to === 56) c = c.replace("Q", "");
+        if (m.from === 7 || m.to === 7) c = c.replace("k", "");
+        if (m.from === 0 || m.to === 0) c = c.replace("q", "");
+        this.castling = c;
+      }
+
+      // En passant hedef karesi
+      this.ep = -1;
+      if (moving.toLowerCase() === "p" && Math.abs(m.to - m.from) === 16) {
+        this.ep = (m.from + m.to) >> 1;
+      }
+
+      if (moving.toLowerCase() === "p" || m.cap) this.halfmove = 0;
+      else this.halfmove++;
+
+      if (this.turn === "b") this.fullmove++;
+      this.turn = this.turn === "w" ? "b" : "w";
+      return undo;
+    }
+
+    _popRaw(undo) {
+      const b = this.board;
+      const m = undo.m;
+      this.turn = undo.turn;
+      this.castling = undo.castling;
+      this.ep = undo.ep;
+      this.halfmove = undo.halfmove;
+      this.fullmove = undo.fullmove;
+
+      b[m.from] = m.piece;
+      if (m.ep) {
+        b[m.to] = "";
+        b[m.capSq] = m.cap;
+      } else {
+        b[m.to] = m.cap || "";
+      }
+
+      if (m.castle) {
+        if (m.to === 62) { b[63] = b[61]; b[61] = ""; }
+        else if (m.to === 58) { b[56] = b[59]; b[59] = ""; }
+        else if (m.to === 6) { b[7] = b[5]; b[5] = ""; }
+        else if (m.to === 2) { b[0] = b[3]; b[3] = ""; }
+      }
+    }
+
+    generateLegalMoves(capturesOnly = false) {
+      const b = this.board;
+      const side = this.turn;
+      const opp = side === "w" ? "b" : "w";
+      const pseudo = [];
+
+      const addMove = (from, to, piece, cap, capSq, promo, castle, ep) => {
+        if (capturesOnly && !cap && !promo) return;
+        pseudo.push({
+          from, to, piece,
+          cap: cap || "",
+          capSq: cap ? (capSq !== undefined ? capSq : to) : -1,
+          promo: promo || "",
+          castle: Boolean(castle),
+          ep: Boolean(ep),
+          uci: idxToSq(from) + idxToSq(to) + (promo || "")
+        });
+      };
+
+      for (let i = 0; i < 64; i++) {
+        const p = b[i];
+        if (!p || pieceColor(p) !== side) continue;
+        const type = p.toLowerCase();
+        const r = i >> 3, c = i & 7;
+
+        if (type === "p") {
+          const dir = side === "w" ? -1 : 1;
+          const startRow = side === "w" ? 6 : 1;
+          const promoRow = side === "w" ? 0 : 7;
+          const nr = r + dir;
+          if (nr >= 0 && nr < 8) {
+            const fwd = (nr << 3) | c;
+            if (!b[fwd]) {
+              if (nr === promoRow) {
+                for (const pr of ["q", "r", "b", "n"]) addMove(i, fwd, p, "", -1, pr, false, false);
+              } else if (!capturesOnly) {
+                addMove(i, fwd, p, "", -1, "", false, false);
+                if (r === startRow) {
+                  const fwd2 = ((r + dir * 2) << 3) | c;
+                  if (!b[fwd2]) addMove(i, fwd2, p, "", -1, "", false, false);
+                }
+              }
+            }
+            for (const dc of [-1, 1]) {
+              const nc = c + dc;
+              if (nc < 0 || nc > 7) continue;
+              const diagSq = (nr << 3) | nc;
+              const target = b[diagSq];
+              if (target && pieceColor(target) === opp) {
+                if (nr === promoRow) {
+                  for (const pr of ["q", "r", "b", "n"]) addMove(i, diagSq, p, target, diagSq, pr, false, false);
+                } else {
+                  addMove(i, diagSq, p, target, diagSq, "", false, false);
+                }
+              } else if (diagSq === this.ep) {
+                const epCapSq = (r << 3) | nc;
+                addMove(i, diagSq, p, b[epCapSq], epCapSq, "", false, true);
+              }
+            }
+          }
+        } else if (type === "n") {
+          const dirs = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (let d = 0; d < 8; d++) {
+            const nr = r + dirs[d][0], nc = c + dirs[d][1];
+            if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+            const to = (nr << 3) | nc;
+            const t = b[to];
+            if (!t || pieceColor(t) === opp) addMove(i, to, p, t, to, "", false, false);
+          }
+        } else if (type === "b" || type === "r" || type === "q") {
+          const dirs = type === "b"
+            ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+            : (type === "r"
+              ? [[-1,0],[1,0],[0,-1],[0,1]]
+              : [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+          for (let d = 0; d < dirs.length; d++) {
+            let nr = r + dirs[d][0], nc = c + dirs[d][1];
+            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+              const to = (nr << 3) | nc;
+              const t = b[to];
+              if (!t) {
+                addMove(i, to, p, "", -1, "", false, false);
+              } else {
+                if (pieceColor(t) === opp) addMove(i, to, p, t, to, "", false, false);
+                break;
+              }
+              nr += dirs[d][0];
+              nc += dirs[d][1];
+            }
+          }
+        } else if (type === "k") {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (!dr && !dc) continue;
+              const nr = r + dr, nc = c + dc;
+              if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+              const to = (nr << 3) | nc;
+              const t = b[to];
+              if (!t || pieceColor(t) === opp) addMove(i, to, p, t, to, "", false, false);
+            }
+          }
+          // Rok hamleleri
+          if (!capturesOnly && !this.isSquareAttacked(i, opp)) {
+            if (side === "w" && i === 60) {
+              if (this.castling.includes("K") && b[63] === "R" && !b[61] && !b[62] &&
+                  !this.isSquareAttacked(61, "b") && !this.isSquareAttacked(62, "b")) {
+                addMove(60, 62, p, "", -1, "", true, false);
+              }
+              if (this.castling.includes("Q") && b[56] === "R" && !b[59] && !b[58] && !b[57] &&
+                  !this.isSquareAttacked(59, "b") && !this.isSquareAttacked(58, "b")) {
+                addMove(60, 58, p, "", -1, "", true, false);
+              }
+            } else if (side === "b" && i === 4) {
+              if (this.castling.includes("k") && b[7] === "r" && !b[5] && !b[6] &&
+                  !this.isSquareAttacked(5, "w") && !this.isSquareAttacked(6, "w")) {
+                addMove(4, 6, p, "", -1, "", true, false);
+              }
+              if (this.castling.includes("q") && b[0] === "r" && !b[3] && !b[2] && !b[1] &&
+                  !this.isSquareAttacked(3, "w") && !this.isSquareAttacked(2, "w")) {
+                addMove(4, 2, p, "", -1, "", true, false);
+              }
+            }
+          }
+        }
+      }
+
+      const legal = [];
+      for (let i = 0; i < pseudo.length; i++) {
+        const m = pseudo[i];
+        const u = this._pushRaw(m);
+        if (!this.inCheck(side)) legal.push(m);
+        this._popRaw(u);
+      }
+      return legal;
+    }
+
+    moveToSan(m, allLegal) {
+      let san = "";
+      const type = m.piece.toLowerCase();
+      if (m.castle) {
+        san = (m.to & 7) === 6 ? "O-O" : "O-O-O";
+      } else {
+        if (type !== "p") {
+          san += type.toUpperCase();
+          const others = (allLegal || []).filter(o => o !== m && o.piece === m.piece && o.to === m.to);
+          if (others.length > 0) {
+            const sameFile = others.some(o => (o.from & 7) === (m.from & 7));
+            const sameRank = others.some(o => (o.from >> 3) === (m.from >> 3));
+            if (!sameFile) san += FILES[m.from & 7];
+            else if (!sameRank) san += String(8 - (m.from >> 3));
+            else san += idxToSq(m.from);
+          }
+        } else if (m.cap) {
+          san += FILES[m.from & 7];
+        }
+        if (m.cap) san += "x";
+        san += idxToSq(m.to);
+        if (m.promo) san += "=" + m.promo.toUpperCase();
+      }
+      const u = this._pushRaw(m);
+      if (this.inCheck(this.turn)) {
+        const nextLegal = this.generateLegalMoves();
+        san += nextLegal.length === 0 ? "#" : "+";
+      }
+      this._popRaw(u);
+      return san;
+    }
+
+    makeMove(moveOrUci) {
+      const legal = this.generateLegalMoves();
+      const targetUci = typeof moveOrUci === "string" ? moveOrUci : (moveOrUci && moveOrUci.uci);
+      const found = legal.find(x => x.uci === targetUci);
+      if (!found) return null;
+      const san = this.moveToSan(found, legal);
+      const undo = this._pushRaw(found);
+      this._recordPos(1);
+      const checkSqIdx = this.inCheck(this.turn) ? this.findKing(this.turn) : -1;
+      const rec = {
+        undo,
+        move: found,
+        san,
+        fen: this.boardFen(),
+        uci: found.uci,
+        check: checkSqIdx >= 0 ? idxToSq(checkSqIdx) : "",
+        cap: found.cap,
+        cap_sq: found.capSq >= 0 ? idxToSq(found.capSq) : "",
+        castle: found.castle,
+        promo: Boolean(found.promo)
+      };
+      this.history.push(rec);
+      return rec;
+    }
+
+    undoMove() {
+      if (this.history.length === 0) return null;
+      const rec = this.history.pop();
+      this._recordPos(-1);
+      this._popRaw(rec.undo);
+      return rec;
+    }
+
+    isInsufficientMaterial() {
+      const minors = [];
+      for (let i = 0; i < 64; i++) {
+        const p = this.board[i];
+        if (!p) continue;
+        const t = p.toLowerCase();
+        if (t === "p" || t === "r" || t === "q") return false;
+        if (t === "b" || t === "n") minors.push({ t, sq: i });
+      }
+      if (minors.length <= 1) return true;
+      if (minors.length === 2 && minors[0].t === "b" && minors[1].t === "b") {
+        const c0 = ((minors[0].sq >> 3) + (minors[0].sq & 7)) & 1;
+        const c1 = ((minors[1].sq >> 3) + (minors[1].sq & 7)) & 1;
+        if (c0 === c1) return true;
+      }
+      return false;
+    }
+
+    getStatus() {
+      const legal = this.generateLegalMoves();
+      const chk = this.inCheck(this.turn);
+      if (legal.length === 0) {
+        if (chk) {
+          return {
+            over: true,
+            winner: this.turn === "w" ? "b" : "w",
+            reason: "Şah mat",
+            code: "checkmate"
+          };
+        }
+        return { over: true, winner: "draw", reason: "Pat", code: "stalemate" };
+      }
+      if (this.isInsufficientMaterial()) {
+        return { over: true, winner: "draw", reason: "Yetersiz taş", code: "insufficient" };
+      }
+      if (this.halfmove >= 100) {
+        return { over: true, winner: "draw", reason: "50 hamle kuralı", code: "agreement" };
+      }
+      if ((this.posCounts[this.posKey()] || 0) >= 3) {
+        return { over: true, winner: "draw", reason: "Üç kez tekrar", code: "repetition" };
+      }
+      return { over: false, inCheck: chk, legal };
+    }
+  }
+
+  return { Game, START_FEN, idxToSq, sqToIdx, pieceColor, PIECE_TR };
+})();
+
+// ===================== SATRANÇ YAPAY ZEKA (ALFA-BETA + PST) =====================
+const ChessAI = (() => {
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+  const PST = {
+    p: [
+       0,  0,  0,  0,  0,  0,  0,  0,
+      50, 50, 50, 50, 50, 50, 50, 50,
+      10, 10, 20, 30, 30, 20, 10, 10,
+       5,  5, 10, 27, 27, 10,  5,  5,
+       0,  0,  0, 24, 24,  0,  0,  0,
+       5, -5,-10,  0,  0,-10, -5,  5,
+       5, 10, 10,-22,-22, 10, 10,  5,
+       0,  0,  0,  0,  0,  0,  0,  0
+    ],
+    n: [
+     -50,-40,-30,-30,-30,-30,-40,-50,
+     -40,-20,  0,  0,  0,  0,-20,-40,
+     -30,  0, 12, 16, 16, 12,  0,-30,
+     -30,  5, 16, 22, 22, 16,  5,-30,
+     -30,  0, 16, 22, 22, 16,  0,-30,
+     -30,  5, 12, 16, 16, 12,  5,-30,
+     -40,-20,  0,  5,  5,  0,-20,-40,
+     -50,-40,-30,-30,-30,-30,-40,-50
+    ],
+    b: [
+     -20,-10,-10,-10,-10,-10,-10,-20,
+     -10,  0,  0,  0,  0,  0,  0,-10,
+     -10,  0,  8, 12, 12,  8,  0,-10,
+     -10,  6,  8, 14, 14,  8,  6,-10,
+     -10,  0, 12, 14, 14, 12,  0,-10,
+     -10, 10, 10, 12, 12, 10, 10,-10,
+     -10,  6,  0,  0,  0,  0,  6,-10,
+     -20,-10,-10,-10,-10,-10,-10,-20
+    ],
+    r: [
+       0,  0,  0,  0,  0,  0,  0,  0,
+       6, 12, 12, 12, 12, 12, 12,  6,
+      -5,  0,  0,  0,  0,  0,  0, -5,
+      -5,  0,  0,  0,  0,  0,  0, -5,
+      -5,  0,  0,  0,  0,  0,  0, -5,
+      -5,  0,  0,  0,  0,  0,  0, -5,
+      -5,  0,  0,  0,  0,  0,  0, -5,
+       0,  0,  0,  6,  6,  0,  0,  0
+    ],
+    q: [
+     -20,-10,-10, -5, -5,-10,-10,-20,
+     -10,  0,  0,  0,  0,  0,  0,-10,
+     -10,  0,  5,  5,  5,  5,  0,-10,
+      -5,  0,  5,  5,  5,  5,  0, -5,
+       0,  0,  5,  5,  5,  5,  0, -5,
+     -10,  5,  5,  5,  5,  5,  0,-10,
+     -10,  0,  5,  0,  0,  0,  0,-10,
+     -20,-10,-10, -5, -5,-10,-10,-20
+    ],
+    k: [
+     -30,-40,-40,-50,-50,-40,-40,-30,
+     -30,-40,-40,-50,-50,-40,-40,-30,
+     -30,-40,-40,-50,-50,-40,-40,-30,
+     -30,-40,-40,-50,-50,-40,-40,-30,
+     -20,-30,-30,-40,-40,-30,-30,-20,
+     -10,-20,-20,-20,-20,-20,-20,-10,
+      20, 22,  0,  0,  0,  0, 22, 20,
+      20, 32, 10,  0,  0, 10, 32, 20
+    ],
+    ke: [
+     -50,-30,-20,-20,-20,-20,-30,-50,
+     -30,-10,  0,  0,  0,  0,-10,-30,
+     -20,  0, 15, 22, 22, 15,  0,-20,
+     -20,  0, 22, 30, 30, 22,  0,-20,
+     -20,  0, 22, 30, 30, 22,  0,-20,
+     -20,  0, 15, 22, 22, 15,  0,-20,
+     -30,-10,  0,  0,  0,  0,-10,-30,
+     -50,-30,-20,-20,-20,-20,-30,-50
+    ]
+  };
+
+  const BOOK = {
+    "": ["e2e4", "d2d4", "g1f3", "c2c4"],
+    "e2e4": ["e7e5", "c7c5", "e7e6", "c7c6"],
+    "d2d4": ["d7d5", "g8f6", "e7e6"],
+    "e2e4 e7e5": ["g1f3", "f1c4", "b1c3"],
+    "e2e4 e7e5 g1f3": ["b8c6", "g8f6"],
+    "e2e4 e7e5 g1f3 b8c6": ["f1c4", "f1b5", "d2d4"],
+    "e2e4 c7c5": ["g1f3", "b1c3"],
+    "e2e4 c7c5 g1f3": ["d7d6", "b8c6", "e7e6"],
+    "d2d4 d7d5": ["c2c4", "c1f4", "g1f3"],
+    "d2d4 g8f6": ["c2c4", "c1f4", "g1f3"]
+  };
+
+  function evaluateWhite(game) {
+    const b = game.board;
+    let nonPawnMat = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i];
+      if (!p) continue;
+      const t = p.toLowerCase();
+      if (t !== "p" && t !== "k") nonPawnMat += VAL[t];
+    }
+    const isEndgame = nonPawnMat <= 2400;
+    let score = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i];
+      if (!p) continue;
+      const isW = p === p.toUpperCase();
+      const t = p.toLowerCase();
+      const sqIdx = isW ? i : ((7 - (i >> 3)) << 3) | (i & 7);
+      const table = (t === "k" && isEndgame) ? PST.ke : PST[t];
+      const v = VAL[t] + (table ? table[sqIdx] : 0);
+      score += isW ? v : -v;
+    }
+    return score;
+  }
+
+  function orderMoves(moves) {
+    return moves.sort((a, b) => {
+      const sa = (a.cap ? (VAL[a.cap.toLowerCase()] * 10 - VAL[a.piece.toLowerCase()]) : 0) + (a.promo ? 800 : 0) + (a.castle ? 60 : 0);
+      const sb = (b.cap ? (VAL[b.cap.toLowerCase()] * 10 - VAL[b.piece.toLowerCase()]) : 0) + (b.promo ? 800 : 0) + (b.castle ? 60 : 0);
+      return sb - sa;
+    });
+  }
+
+  function searchBest(game, level = "medium", maxMs = 850) {
+    const clone = game.clone();
+    const legal = clone.generateLegalMoves();
+    if (legal.length === 0) return { move: null, cpWhite: evaluateWhite(clone) };
+
+    // Açılış kitabı (Orta ve üzeri)
+    if (level !== "easy" && game.history.length <= 4) {
+      const key = game.history.map(h => h.uci).join(" ");
+      const bookMoves = BOOK[key];
+      if (bookMoves && Math.random() < 0.78) {
+        const valid = bookMoves.map(u => legal.find(m => m.uci === u)).filter(Boolean);
+        if (valid.length > 0) {
+          const picked = valid[Math.floor(Math.random() * valid.length)];
+          return { move: picked, cpWhite: evaluateWhite(clone) };
+        }
+      }
+    }
+
+    const cfgMap = {
+      easy:   { depth: 1, noise: 160, qDepth: 0 },
+      medium: { depth: 2, noise: 45,  qDepth: 2 },
+      hard:   { depth: 3, noise: 10,  qDepth: 3 },
+      master: { depth: 4, noise: 0,   qDepth: 4 }
+    };
+    const cfg = cfgMap[level] || cfgMap.medium;
+    const deadline = performance.now() + maxMs;
+    let nodes = 0;
+    let timedOut = false;
+
+    const evalPov = () => {
+      const w = evaluateWhite(clone);
+      return clone.turn === "w" ? w : -w;
+    };
+
+    const qsearch = (alpha, beta, qLeft) => {
+      nodes++;
+      if ((nodes & 255) === 0 && performance.now() > deadline) {
+        timedOut = true;
+        return alpha;
+      }
+      const standPat = evalPov();
+      if (standPat >= beta) return beta;
+      if (standPat > alpha) alpha = standPat;
+      if (qLeft <= 0) return alpha;
+
+      const caps = orderMoves(clone.generateLegalMoves(true));
+      for (let i = 0; i < caps.length; i++) {
+        const u = clone._pushRaw(caps[i]);
+        const sc = -qsearch(-beta, -alpha, qLeft - 1);
+        clone._popRaw(u);
+        if (timedOut) return alpha;
+        if (sc >= beta) return beta;
+        if (sc > alpha) alpha = sc;
+      }
+      return alpha;
+    };
+
+    const negamax = (depth, alpha, beta, ply) => {
+      nodes++;
+      if ((nodes & 255) === 0 && performance.now() > deadline) {
+        timedOut = true;
+        return 0;
+      }
+      const moves = clone.generateLegalMoves(false);
+      if (moves.length === 0) {
+        return clone.inCheck(clone.turn) ? (-100000 + ply) : 0;
+      }
+      if (clone.halfmove >= 100 || clone.isInsufficientMaterial()) return 0;
+      if (depth <= 0) {
+        return cfg.qDepth > 0 ? qsearch(alpha, beta, cfg.qDepth) : evalPov();
+      }
+
+      orderMoves(moves);
+      let best = -999999;
+      for (let i = 0; i < moves.length; i++) {
+        const u = clone._pushRaw(moves[i]);
+        const sc = -negamax(depth - 1, -beta, -alpha, ply + 1);
+        clone._popRaw(u);
+        if (timedOut) return 0;
+        if (sc > best) best = sc;
+        if (sc > alpha) alpha = sc;
+        if (alpha >= beta) break;
+      }
+      return best;
+    };
+
+    const orderedRoot = orderMoves(legal.slice());
+    let bestMove = orderedRoot[0];
+    let bestScorePov = -999999;
+
+    for (let d = 1; d <= cfg.depth; d++) {
+      let curBest = orderedRoot[0];
+      let curBestSc = -999999;
+      const scored = [];
+      timedOut = false;
+
+      for (let i = 0; i < orderedRoot.length; i++) {
+        const m = orderedRoot[i];
+        const u = clone._pushRaw(m);
+        let sc = -negamax(d - 1, -999999, 999999, 1);
+        clone._popRaw(u);
+        if (timedOut) break;
+        if (d === cfg.depth && cfg.noise > 0) {
+          sc += Math.round((Math.random() - 0.5) * 2 * cfg.noise);
+        }
+        scored.push({ m, sc });
+        if (sc > curBestSc) {
+          curBestSc = sc;
+          curBest = m;
+        }
+      }
+      if (!timedOut) {
+        bestMove = curBest;
+        bestScorePov = curBestSc;
+        // Bir sonraki derinlik için en iyi hamleyi başa al
+        scored.sort((a, b) => b.sc - a.sc);
+        for (let i = 0; i < scored.length; i++) orderedRoot[i] = scored[i].m;
+      } else {
+        break;
+      }
+    }
+
+    const cpWhite = clone.turn === "w" ? bestScorePov : -bestScorePov;
+    return { move: bestMove, cpWhite };
+  }
+
+  return { searchBest, evaluateWhite };
+})();
+
+// ===================== ETKİLEŞİMLİ TAHTA BİLEŞENİ (BOTLA OYNA & DERSLER) =====================
+function createInteractiveBoard(ids, onMoveAttempt) {
+  let orientation = "w"; // "w" veya "b"
+  let sqNodes = {};
+  let selectedSq = "";
+  let legalTargets = {}; // toSq -> [moveObj, ...]
+  let hintFrom = "";
+  let hintTo = "";
+  let lastUci = "";
+  let checkSq = "";
+  let currentGame = null;
+  let interactiveEnabled = true;
+
+  const gridEl = document.getElementById(ids.squares);
+  const piecesEl = document.getElementById(ids.pieces);
+  const fxEl = document.getElementById(ids.fx);
+  const promoOverlay = document.getElementById(ids.promoOverlay);
+  const promoGrid = document.getElementById(ids.promoGrid);
+
+  function buildSquares() {
+    const isBlack = orientation === "b";
+    gridEl.innerHTML = "";
+    sqNodes = {};
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const fIdx = isBlack ? (7 - col) : col;
+        const rNum = isBlack ? (row + 1) : (8 - row);
+        const sq = FILES[fIdx] + String(rNum);
+        const isLight = (fIdx + rNum) % 2 === 0;
+        const div = document.createElement("div");
+        div.className = "sq interactive " + (isLight ? "light" : "dark");
+        div.dataset.sq = sq;
+        if (col === 0) {
+          const rk = document.createElement("span");
+          rk.className = "coord-rank";
+          rk.textContent = String(rNum);
+          div.appendChild(rk);
+        }
+        if (row === 7) {
+          const fl = document.createElement("span");
+          fl.className = "coord-file";
+          fl.textContent = FILES[fIdx];
+          div.appendChild(fl);
+        }
+        div.addEventListener("click", () => handleSquareClick(sq));
+        gridEl.appendChild(div);
+        sqNodes[sq] = div;
+      }
+    }
+  }
+
+  function clearSelection() {
+    selectedSq = "";
+    legalTargets = {};
+    refreshHighlights();
+  }
+
+  function setHint(fromSq, toSq) {
+    hintFrom = fromSq || "";
+    hintTo = toSq || "";
+    refreshHighlights();
+  }
+
+  function flashWrong(sq) {
+    const node = sqNodes[sq];
+    if (!node) return;
+    node.classList.remove("wrong-flash");
+    void node.offsetWidth;
+    node.classList.add("wrong-flash");
+    setTimeout(() => node.classList.remove("wrong-flash"), 460);
+  }
+
+  function refreshHighlights() {
+    const fromL = (lastUci || "").slice(0, 2);
+    const toL = (lastUci || "").slice(2, 4);
+    for (const [sq, div] of Object.entries(sqNodes)) {
+      div.classList.toggle("last", sq === fromL || sq === toL);
+      div.classList.toggle("check", Boolean(checkSq) && sq === checkSq);
+      div.classList.toggle("sel", sq === selectedSq);
+      div.classList.toggle("hint-from", Boolean(hintFrom) && sq === hintFrom);
+      div.classList.toggle("hint-to", Boolean(hintTo) && sq === hintTo);
+      const tMoves = legalTargets[sq];
+      const isCap = Boolean(tMoves && tMoves.length && tMoves[0].cap);
+      div.classList.toggle("legal-dot", Boolean(tMoves && tMoves.length && !isCap));
+      div.classList.toggle("legal-cap", Boolean(tMoves && tMoves.length && isCap));
+    }
+  }
+
+  function showPromotionPicker(color, moves) {
+    if (!promoOverlay || !promoGrid) {
+      const qm = moves.find(m => m.promo === "q") || moves[0];
+      onMoveAttempt(qm);
+      return;
+    }
+    promoGrid.innerHTML = "";
+    for (const pr of ["q", "r", "b", "n"]) {
+      const m = moves.find(x => x.promo === pr);
+      if (!m) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "promo-choice";
+      btn.innerHTML = pieceSvg(color === "w" ? pr.toUpperCase() : pr);
+      btn.addEventListener("click", () => {
+        promoOverlay.classList.remove("show");
+        onMoveAttempt(m);
+      });
+      promoGrid.appendChild(btn);
+    }
+    promoOverlay.classList.add("show");
+  }
+
+  function handleSquareClick(sq) {
+    if (!interactiveEnabled || !currentGame) return;
+    SoundFX.unlock();
+
+    // Eğer seçili taşın yasal hedef karesine tıklandıysa hamleyi yap
+    if (selectedSq && legalTargets[sq] && legalTargets[sq].length > 0) {
+      const cands = legalTargets[sq];
+      clearSelection();
+      if (cands.length > 1 && cands[0].promo) {
+        showPromotionPicker(currentGame.turn, cands);
+      } else {
+        onMoveAttempt(cands[0]);
+      }
+      return;
+    }
+
+    // Kendi taşına tıklandıysa seç ve yasal hamleleri göster
+    const idx = MiniChess.sqToIdx(sq);
+    const piece = idx >= 0 ? currentGame.board[idx] : "";
+    if (piece && MiniChess.pieceColor(piece) === currentGame.turn) {
+      if (selectedSq === sq) {
+        clearSelection();
+        return;
+      }
+      selectedSq = sq;
+      legalTargets = {};
+      const legal = currentGame.generateLegalMoves();
+      for (const m of legal) {
+        if (m.from === idx) {
+          const tSq = MiniChess.idxToSq(m.to);
+          if (!legalTargets[tSq]) legalTargets[tSq] = [];
+          legalTargets[tSq].push(m);
+        }
+      }
+      refreshHighlights();
+    } else {
+      clearSelection();
+    }
+  }
+
+  function spawnLocalCaptureFx(pieceSym, capSq) {
+    if (!pieceSym || !capSq || !fxEl) return;
+    const isBlack = orientation === "b";
+    const { col, row } = sqToColRow(capSq, isBlack);
+    const cx = (col + 0.5) * 12.5;
+    const cy = (row + 0.5) * 12.5;
+    for (let i = 0; i < 8; i++) {
+      const sp = document.createElement("div");
+      sp.className = "fx-spark";
+      sp.style.left = `calc(${cx}% - 3px)`;
+      sp.style.top = `calc(${cy}% - 3px)`;
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.4 - 0.2);
+      const dist = 18 + Math.random() * 22;
+      sp.style.setProperty("--sx", `${Math.round(Math.cos(angle) * dist)}px`);
+      sp.style.setProperty("--sy", `${Math.round(Math.sin(angle) * dist)}px`);
+      fxEl.appendChild(sp);
+      setTimeout(() => sp.remove(), 540);
+    }
+    const slot = document.createElement("div");
+    slot.className = "fx-captured-slot";
+    slot.style.left = `${col * 12.5}%`;
+    slot.style.top = `${row * 12.5}%`;
+    const dx = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.round(Math.random() * 14));
+    const rot = (dx > 0 ? 1 : -1) * (26 + Math.round(Math.random() * 22));
+    const inner = document.createElement("div");
+    inner.className = "fx-captured-inner";
+    inner.style.setProperty("--dx", `${dx}px`);
+    inner.style.setProperty("--rot", `${rot}deg`);
+    inner.innerHTML = pieceSvg(pieceSym);
+    slot.appendChild(inner);
+    fxEl.appendChild(slot);
+    setTimeout(() => slot.remove(), 680);
+  }
+
+  function render(game, animRec = null) {
+    currentGame = game;
+    const isBlack = orientation === "b";
+    if (!Object.keys(sqNodes).length) buildSquares();
+
+    lastUci = animRec ? (animRec.uci || "") : (game.history.length ? game.history[game.history.length - 1].uci : "");
+    const kSq = game.inCheck(game.turn) ? game.findKing(game.turn) : -1;
+    checkSq = kSq >= 0 ? MiniChess.idxToSq(kSq) : "";
+    refreshHighlights();
+
+    piecesEl.innerHTML = "";
+    const animByTarget = {};
+    let promoSq = "";
+
+    if (animRec && animRec.uci && animRec.uci.length >= 4) {
+      const fSq = animRec.uci.slice(0, 2);
+      const tSq = animRec.uci.slice(2, 4);
+      animByTarget[tSq] = fSq;
+      if (animRec.promo) promoSq = tSq;
+      if (animRec.castle) {
+        const rm = getCastleRookMove(animRec.uci);
+        if (rm) animByTarget[rm[1]] = rm[0];
+      }
+      if (animRec.cap && animRec.cap_sq) {
+        spawnLocalCaptureFx(animRec.cap, animRec.cap_sq);
+      }
+    }
+
+    const toSlide = [];
+    for (let i = 0; i < 64; i++) {
+      const sym = game.board[i];
+      if (!sym) continue;
+      const sq = MiniChess.idxToSq(i);
+      const slot = document.createElement("div");
+      slot.className = "piece-slot";
+      if (sq === promoSq) slot.classList.add("promo-pop");
+      const targetPos = sqToColRow(sq, isBlack);
+      const startSq = animByTarget[sq];
+      if (startSq) {
+        const startPos = sqToColRow(startSq, isBlack);
+        slot.style.transform = `translate3d(${startPos.col * 100}%, ${startPos.row * 100}%, 0)`;
+        toSlide.push({ slot, targetPos });
+      } else {
+        slot.style.transform = `translate3d(${targetPos.col * 100}%, ${targetPos.row * 100}%, 0)`;
+      }
+      slot.innerHTML = pieceSvg(sym);
+      piecesEl.appendChild(slot);
+    }
+
+    if (toSlide.length > 0) {
+      void piecesEl.offsetWidth;
+      requestAnimationFrame(() => {
+        for (const item of toSlide) {
+          item.slot.classList.add("moving");
+          item.slot.style.transform = `translate3d(${item.targetPos.col * 100}%, ${item.targetPos.row * 100}%, 0)`;
+        }
+      });
+    }
+  }
+
+  function setOrientation(o) {
+    orientation = o === "b" ? "b" : "w";
+    buildSquares();
+    if (currentGame) render(currentGame, null);
+  }
+  function getOrientation() { return orientation; }
+  function setEnabled(en) {
+    interactiveEnabled = Boolean(en);
+    if (!interactiveEnabled) clearSelection();
+  }
+
+  if (promoOverlay) {
+    promoOverlay.addEventListener("click", (ev) => {
+      if (ev.target === promoOverlay) promoOverlay.classList.remove("show");
+    });
+  }
+
+  buildSquares();
+  return { render, setOrientation, getOrientation, setEnabled, setHint, clearSelection, flashWrong };
+}
+
+// ===================== BOTLA OYNA UYGULAMASI =====================
+const PlayBotApp = (() => {
+  let game = new MiniChess.Game();
+  let playerColor = "w";
+  let level = "medium";
+  let coachMode = true;
+  let botThinking = false;
+  let pendingBlunderCheck = false;
+  let botTimer = null;
+
+  const LEVEL_NAMES = {
+    easy: "Bot (Kolay)",
+    medium: "Bot (Orta)",
+    hard: "Bot (İleri)",
+    master: "Bot (Usta)"
+  };
+
+  const boardUI = createInteractiveBoard({
+    squares: "playBoardSquares",
+    pieces: "playBoardPieces",
+    fx: "playBoardFx",
+    promoOverlay: "playPromoOverlay",
+    promoGrid: "playPromoGrid"
+  }, handleUserMove);
+
+  function setCoach(msg, tone = "", showBlunderBtns = false) {
+    const box = document.getElementById("playCoachBox");
+    const txt = document.getElementById("playCoachText");
+    const act = document.getElementById("playCoachActions");
+    if (box) box.className = "coach-box" + (tone ? (" " + tone) : "");
+    if (txt) txt.textContent = msg;
+    if (act) act.style.display = showBlunderBtns ? "flex" : "none";
+  }
+
+  function updateEvalBar(cpWhite) {
+    const fill = document.getElementById("playEvalFill");
+    const num = document.getElementById("playEvalNum");
+    if (!fill || !num) return;
+    if (Math.abs(cpWhite) > 50000) {
+      fill.style.width = cpWhite > 0 ? "98%" : "2%";
+      num.textContent = cpWhite > 0 ? "+M" : "-M";
+    } else {
+      const pct = 50 + 50 * Math.tanh(cpWhite / 450);
+      fill.style.width = `${Math.max(4, Math.min(96, pct))}%`;
+      num.textContent = `${cpWhite >= 0 ? "+" : ""}${(cpWhite / 100).toFixed(1)}`;
+    }
+  }
+
+  function updateHeaderAndMoves() {
+    const orientBlack = boardUI.getOrientation() === "b";
+    const botIsBlack = playerColor === "w";
+    const swapped = orientBlack !== !botIsBlack;
+
+    const botLabel = LEVEL_NAMES[level] || "Bot";
+    const meLabel = playerColor === "w" ? "Sen (Beyaz)" : "Sen (Siyah)";
+
+    document.getElementById("playTopDot").className = "color-dot " + (orientBlack ? "w" : "b");
+    document.getElementById("playBotDot").className = "color-dot " + (orientBlack ? "b" : "w");
+    document.getElementById("playTopName").textContent = swapped ? meLabel : botLabel;
+    document.getElementById("playBotName").textContent = swapped ? botLabel : meLabel;
+    document.getElementById("playTopBadge").textContent = swapped ? "Oyuncu" : "AI";
+    document.getElementById("playBotBadge").textContent = swapped ? "AI" : "Oyuncu";
+
+    // Materyal farkı
+    const piecesMap = parseFenBoard(game.boardFen());
+    const diff = calcMaterialDiff(piecesMap);
+    const topAdv = orientBlack ? diff : -diff;
+    const botAdv = -topAdv;
+    document.getElementById("playTopMat").textContent = topAdv > 0 ? `+${topAdv}` : "";
+    document.getElementById("playBotMat").textContent = botAdv > 0 ? `+${botAdv}` : "";
+
+    // Hamle listesi
+    const movesEl = document.getElementById("playMoves");
+    const cntEl = document.getElementById("playMoveCount");
+    const h = game.history;
+    if (cntEl) cntEl.textContent = `${h.length} hamle`;
+    if (!h.length) {
+      movesEl.textContent = "Henüz hamle yok.";
+    } else {
+      let mHtml = "";
+      for (let i = 0; i < h.length; i++) {
+        if (i % 2 === 0) mHtml += `<span class="mnum">${Math.floor(i / 2) + 1}.</span>`;
+        const cls = (i === h.length - 1) ? "mply viewing" : "mply";
+        mHtml += `<span class="${cls}">${h[i].san}</span> `;
+      }
+      movesEl.innerHTML = mHtml;
+      movesEl.scrollTop = movesEl.scrollHeight;
+    }
+
+    const st = game.getStatus();
+    const pill = document.getElementById("playStatusPill");
+    if (pill) {
+      if (st.over) pill.textContent = "Maç bitti";
+      else if (botThinking) pill.textContent = "Bot düşünüyor...";
+      else pill.textContent = game.turn === playerColor ? "Senin sıran" : "Botun sırası";
+    }
+  }
+
+  function showPlayResult(tone, title, reason, scoreStr, code) {
+    const ov = document.getElementById("playResultOverlay");
+    const card = document.getElementById("playResultCard");
+    if (!ov || !card) return;
+    card.className = "result-card " + tone;
+    document.getElementById("playResultIconWrap").innerHTML = resultIconSvg(tone, code);
+    document.getElementById("playResultTitle").textContent = title;
+    document.getElementById("playResultReason").textContent = reason;
+    document.getElementById("playResultScorePill").textContent = scoreStr;
+    ov.classList.add("show");
+    SoundFX.playGameOver(tone, code);
+  }
+
+  function hidePlayResult() {
+    const ov = document.getElementById("playResultOverlay");
+    if (ov) ov.classList.remove("show");
+  }
+
+  function checkAndFinishIfOver() {
+    const st = game.getStatus();
+    if (!st.over) return false;
+    boardUI.setEnabled(false);
+    botThinking = false;
+    updateHeaderAndMoves();
+
+    if (st.winner === "draw") {
+      setCoach(`Maç berabere bitti (${st.reason}). Yeni bir maç açabilirsin!`, "warn");
+      showPlayResult("draw", "Berabere", st.reason, "½ - ½", st.code);
+    } else if (st.winner === playerColor) {
+      setCoach(`Tebrikler! Botu ${st.reason.toLowerCase()} ile yendin!`, "good");
+      const score = st.winner === "w" ? "1 - 0" : "0 - 1";
+      showPlayResult("win", "Kazandın!", st.reason, score, st.code);
+    } else {
+      setCoach(`Bot bu maçı ${st.reason.toLowerCase()} ile kazandı. Geri Al veya Tekrar Oyna ile rövanş alabilirsin!`, "err");
+      const score = st.winner === "w" ? "1 - 0" : "0 - 1";
+      showPlayResult("loss", "Kaybettin", st.reason, score, st.code);
+    }
+    return true;
+  }
+
+  function triggerBotMove() {
+    if (game.turn === playerColor) return;
+    if (checkAndFinishIfOver()) return;
+
+    botThinking = true;
+    boardUI.setEnabled(false);
+    updateHeaderAndMoves();
+
+    const delay = level === "easy" ? 320 : 420;
+    botTimer = setTimeout(() => {
+      botTimer = null;
+      const res = ChessAI.searchBest(game, level, level === "master" ? 900 : 600);
+      botThinking = false;
+      if (!res || !res.move) {
+        checkAndFinishIfOver();
+        return;
+      }
+      const rec = game.makeMove(res.move);
+      boardUI.setHint("", "");
+      boardUI.render(game, rec);
+      if (rec) SoundFX.playForMove(rec, false);
+      updateEvalBar(ChessAI.evaluateWhite(game));
+      if (!checkAndFinishIfOver()) {
+        boardUI.setEnabled(true);
+        updateHeaderAndMoves();
+      }
+    }, delay);
+  }
+
+  function handleUserMove(moveObj) {
+    if (botThinking || pendingBlunderCheck || game.turn !== playerColor) return;
+
+    // Koç modu açıksa hamle öncesi konumu hızlıca değerlendir (derinlik 2, <25ms)
+    let beforeBest = null;
+    if (coachMode) {
+      beforeBest = ChessAI.searchBest(game, "medium", 120);
+    }
+
+    const rec = game.makeMove(moveObj);
+    if (!rec) return;
+    boardUI.setHint("", "");
+    boardUI.render(game, rec);
+    SoundFX.playForMove(rec, false);
+
+    if (checkAndFinishIfOver()) return;
+
+    const evalNowW = ChessAI.evaluateWhite(game);
+    updateEvalBar(evalNowW);
+
+    // Koç Modu büyük hata (blunder) kontrolü
+    if (coachMode && beforeBest && beforeBest.move && beforeBest.move.uci !== moveObj.uci) {
+      const afterCheck = ChessAI.searchBest(game, "medium", 140);
+      const sign = playerColor === "w" ? 1 : -1;
+      const beforePov = beforeBest.cpWhite * sign;
+      const afterPov = afterCheck.cpWhite * sign;
+      const drop = beforePov - afterPov;
+
+      if (drop >= 190 && beforePov > -450 && afterPov < 550) {
+        pendingBlunderCheck = true;
+        boardUI.setEnabled(false);
+        const fSq = beforeBest.move.uci.slice(0, 2);
+        const tSq = beforeBest.move.uci.slice(2, 4);
+        const pName = MiniChess.PIECE_TR[beforeBest.move.piece.toLowerCase()] || "taş";
+        setCoach(
+          `⚠️ Dikkat! ${rec.san} hamlesi önemli bir avantaj/taş kaybettiriyor (~${(drop / 100).toFixed(1)} puan). Bunun yerine ${fSq} → ${tSq} (${pName}) çok daha güçlüydü. Geri alıp tekrar denemek ister misin?`,
+          "warn",
+          true
+        );
+        updateHeaderAndMoves();
+        return;
+      } else if (drop <= 25 && (rec.cap || rec.check || rec.castle)) {
+        setCoach(`✓ Güzel hamle (${rec.san})! Doğru yoldasın.`, "good", false);
+      } else {
+        setCoach(`Hamlen: ${rec.san}. Bot düşünüyor...`, "", false);
+      }
+    } else if (coachMode) {
+      setCoach(`✓ En iyi hamleyi buldun (${rec.san})!`, "good", false);
+    }
+
+    updateHeaderAndMoves();
+    triggerBotMove();
+  }
+
+  function startNewGame() {
+    if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+    hidePlayResult();
+    botThinking = false;
+    pendingBlunderCheck = false;
+    level = document.getElementById("playLevel").value || "medium";
+    const colSel = document.getElementById("playColor").value || "w";
+    playerColor = colSel === "r" ? (Math.random() < 0.5 ? "w" : "b") : colSel;
+
+    game = new MiniChess.Game();
+    boardUI.setHint("", "");
+    boardUI.clearSelection();
+    boardUI.setOrientation(playerColor);
+    boardUI.setEnabled(playerColor === "w");
+    boardUI.render(game, null);
+    updateEvalBar(0);
+    setCoach(
+      playerColor === "w"
+        ? "Yeni maç başladı! Beyaz sensin — ilk hamleni yap."
+        : "Yeni maç başladı! Siyah sensin — bot ilk hamleyi yapıyor...",
+      "",
+      false
+    );
+    updateHeaderAndMoves();
+    if (playerColor === "b") {
+      triggerBotMove();
+    }
+  }
+
+  function init() {
+    document.getElementById("playNewBtn").addEventListener("click", startNewGame);
+    document.getElementById("playRematchBtn").addEventListener("click", startNewGame);
+    document.getElementById("playResultCloseBtn").addEventListener("click", hidePlayResult);
+    document.getElementById("playLevel").addEventListener("change", () => {
+      level = document.getElementById("playLevel").value || "medium";
+      updateHeaderAndMoves();
+    });
+
+    const coachBtn = document.getElementById("playCoachToggle");
+    coachBtn.addEventListener("click", () => {
+      coachMode = !coachMode;
+      coachBtn.classList.toggle("on", coachMode);
+      coachBtn.textContent = coachMode ? "🎓 Koç Modu: Açık" : "🎓 Koç Modu: Kapalı";
+      if (!coachMode && pendingBlunderCheck) {
+        pendingBlunderCheck = false;
+        setCoach("Koç Modu kapatıldı.", "", false);
+        triggerBotMove();
+      }
+    });
+
+    document.getElementById("playBlunderUndoBtn").addEventListener("click", () => {
+      if (!pendingBlunderCheck) return;
+      pendingBlunderCheck = false;
+      game.undoMove();
+      boardUI.setHint("", "");
+      boardUI.render(game, null);
+      boardUI.setEnabled(true);
+      updateEvalBar(ChessAI.evaluateWhite(game));
+      setCoach("Hamle geri alındı! Şimdi daha güvenli ve güçlü bir hamle dene (istersen 💡 İpucu kullan).", "", false);
+      updateHeaderAndMoves();
+    });
+
+    document.getElementById("playBlunderKeepBtn").addEventListener("click", () => {
+      if (!pendingBlunderCheck) return;
+      pendingBlunderCheck = false;
+      setCoach("Tamam, devam ediyoruz! Bot düşünüyor...", "", false);
+      triggerBotMove();
+    });
+
+    document.getElementById("playUndoBtn").addEventListener("click", () => {
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; botThinking = false; }
+      hidePlayResult();
+      if (pendingBlunderCheck) {
+        pendingBlunderCheck = false;
+        game.undoMove();
+      } else if (game.history.length > 0) {
+        // Sıra oyuncudaysa hem botun hem oyuncunun son hamlesini geri al
+        game.undoMove();
+        if (game.turn !== playerColor && game.history.length > 0) {
+          game.undoMove();
+        }
+      }
+      boardUI.setHint("", "");
+      boardUI.clearSelection();
+      boardUI.setEnabled(game.turn === playerColor);
+      boardUI.render(game, null);
+      updateEvalBar(ChessAI.evaluateWhite(game));
+      setCoach("Hamle geri alındı. Sıra sende!", "", false);
+      updateHeaderAndMoves();
+    });
+
+    document.getElementById("playHintBtn").addEventListener("click", () => {
+      if (botThinking || pendingBlunderCheck || game.turn !== playerColor) return;
+      if (game.getStatus().over) return;
+      const res = ChessAI.searchBest(game, "hard", 350);
+      if (res && res.move) {
+        const fSq = res.move.uci.slice(0, 2);
+        const tSq = res.move.uci.slice(2, 4);
+        const pName = MiniChess.PIECE_TR[res.move.piece.toLowerCase()] || "taş";
+        boardUI.setHint(fSq, tSq);
+        const reason = res.move.cap ? "taş kazanıyor/değişiyor" : (res.move.castle ? "şahını güvene alıyor" : "konumunu güçlendiriyor");
+        setCoach(`💡 İpucu: ${fSq} karesindeki ${pName} taşını ${tSq} karesine oyna (${reason}).`, "warn", false);
+      }
+    });
+
+    document.getElementById("playFlipBtn").addEventListener("click", () => {
+      boardUI.setOrientation(boardUI.getOrientation() === "w" ? "b" : "w");
+      updateHeaderAndMoves();
+    });
+
+    document.getElementById("playResignBtn").addEventListener("click", () => {
+      if (game.getStatus().over) return;
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; botThinking = false; }
+      pendingBlunderCheck = false;
+      boardUI.setEnabled(false);
+      const score = playerColor === "w" ? "0 - 1" : "1 - 0";
+      setCoach("Teslim oldun. Hemen Tekrar Oyna ile yeni maça başlayabilirsin.", "err", false);
+      showPlayResult("loss", "Kaybettin", "Terk ettin", score, "resign");
+    });
+
+    startNewGame();
+  }
+
+  return { init };
+})();
+
+// ===================== SATRANÇ AKADEMİSİ (İNTERAKTİF DERSLER) =====================
+const ChessAcademyApp = (() => {
+  const LESSONS = [{"id": "taktik_fork", "cat": "taktik", "catLabel": "Taktik", "level": "Kolay", "title": "Kraliyet Çatalı (At Çatalı)", "color": "w", "fen": "4k3/ppp2ppp/q7/3N4/8/8/PPP2PPP/4K3 w - - 0 1", "principle": "At her hamlede kare rengi değiştirir; rakibin şahı ve veziri aynı renkteki karelerde duruyorsa mutlaka şah çekerek at çatalı ara.", "intro": "At aynı anda hem şaha hem de vezire saldırabilir! Şah çekerek rakibi çaresiz bırak ve vezirini kazan.", "steps": [{"moves": ["d5c7"], "reply": "e8d7", "hint": "d5'teki atı c7 karesine götürerek e8'deki şaha ve a6'daki vezire çatal at.", "ok": "Harika! Ac7+ kraliyet çatalı! Rakip şahını kaçmak zorunda kaldı, şimdi veziri al!"}, {"moves": ["c7a6"], "hint": "c7'deki at ile savunmasız a6 vezirini al.", "ok": "Tebrikler! At çatalıyla bedava vezir kazandın."}]}, {"id": "taktik_pin", "cat": "taktik", "catLabel": "Taktik", "level": "Kolay", "title": "Açmaz (Pin) ile Vezir Kazanma", "color": "w", "fen": "4k3/ppp2ppp/4q3/8/8/8/PPP2PPP/R5K1 w - - 0 1", "principle": "Mutlak açmazdaki taş (şahın önündeki taş) kural gereği kıpırdayamaz; açmazdaki taşa piyon veya hafif taşla ek baskı kurmak neredeyse her zaman taş kazandırır.", "intro": "Rakibin şahı (e8) ve veziri (e6) aynı dikeyde! Kaleni e-dikeyine getirerek veziri şaha çivile (açmaza al).", "steps": [{"moves": ["a1e1"], "reply": "e8d7", "hint": "a1'deki kaleyi e1 karesine getirerek e6'daki veziri açmaza al.", "ok": "Çok iyi! Ke1 ile vezir şahın önünde açmazda kaldı ve kaçamıyor. Şimdi veziri al!"}, {"moves": ["e1e6"], "hint": "e1'deki kalenle e6'daki veziri al.", "ok": "Mükemmel! Açmaz (pin) taktiğiyle kaleye karşı vezir kazandın."}]}, {"id": "taktik_skewer", "cat": "taktik", "catLabel": "Taktik", "level": "Kolay", "title": "Şiş (Skewer) Taktiği", "color": "w", "fen": "6r1/pp4pp/8/3k4/B7/8/PPP2PPP/6K1 w - - 0 1", "principle": "Şiş taktiği özellikle oyun sonunda çok etkilidir: önce değerli taşa (şah/vezir) saldırarak yolundan çekilmeye zorla, arkasındaki savunmasız taşı topla.", "intro": "Şiş taktiği açmazın tersidir: önce şaha saldırırsın, şah çekilince arkasındaki taş düşer! d5 şahı ve g8 kalesi aynı çaprazda.", "steps": [{"moves": ["a4b3"], "reply": "d5c5", "hint": "a4'teki fili b3 karesine getirerek d5'teki şaha şah çek (arkasında g8 kalesi var).", "ok": "Harika! Fb3+ ile şiş çektin. Şah çaprazdan çekilmek zorunda, şimdi g8 kalesini al!"}, {"moves": ["b3g8"], "hint": "b3'teki fil ile g8 karesindeki kaleyi al.", "ok": "Tebrikler! Şiş taktiğiyle bedava kale kazandın."}]}, {"id": "taktik_discovered", "cat": "taktik", "catLabel": "Taktik", "level": "Orta", "title": "Açarak Şah (Çifte Şah)", "color": "w", "fen": "4k3/pp3ppp/8/1q6/4B3/8/PPP2PPP/4R1K1 w - - 0 1", "principle": "Çifte şaha karşı ne taş kapatılabilir ne de saldıran taşlardan biri yenebilir — rakip yalnızca şahını oynamak zorundadır.", "intro": "e1 kalen ile rakip e8 şahının arasında yalnızca kendi filin (e4) var! Filini öyle bir kareye oyna ki hem açarak şah çek hem de b5 vezirine saldır.", "steps": [{"moves": ["e4c6"], "reply": "e8f8", "hint": "e4'teki fili c6'ya oynarsan hem e1 kalesi hem fil şah çeker (çifte şah!) ve b5'teki vezir tehdit altında kalır.", "ok": "Muhteşem! Fc6++ çifte şah! Rakip vezirini kurtaramaz çünkü şahını oynamak zorunda. Şimdi veziri al!"}, {"moves": ["c6b5"], "hint": "c6'daki fil ile b5'teki veziri al.", "ok": "Harika! Açarak şah ve çifte şah satrançtaki en yıkıcı taktiklerdendir."}]}, {"id": "taktik_deflection", "cat": "taktik", "catLabel": "Taktik", "level": "Orta", "title": "Saptırma Fedası (Deflection)", "color": "w", "fen": "3r2k1/2q2ppp/8/8/8/8/5PPP/2BR2K1 w - - 0 1", "principle": "Rakibin tek bir taşı kritik bir kareyi (ör. arka sırayı) koruyorsa ona 'aşırı yüklü taş' denir; feda ile o taşı yerinden saptırıp savunmayı çökertebilirsin.", "intro": "Siyah vezir (c7), arka sıradaki d8 kalesini koruyan tek taş! Filini feda ederek veziri görevinden saptır ve mat et.", "steps": [{"moves": ["c1f4"], "reply": "c7f4", "hint": "c1'deki fili f4 karesine getirerek c7'deki vezire saldır (feda etmekten korkma!).", "ok": "Müthiş saptırma! Vezir filini yiyerek d8 kalesini savunmasız bıraktı. Şimdi arka sıra matını yap!"}, {"moves": ["d1d8"], "hint": "d1'deki kaleyle d8'deki kaleyi alarak mat et!", "ok": "ŞAH MAT! Saptırma fedasıyla savunmacıyı yerinden oynatıp oyunu anında bitirdin."}]}, {"id": "taktik_zwischenzug", "cat": "taktik", "catLabel": "Taktik", "level": "İleri", "title": "Ara Hamle (Zwischenzug)", "color": "w", "fen": "2r3k1/pp3ppp/3q4/4n3/2Q5/8/PP3PPP/3R2K1 w - - 0 1", "principle": "Otomatik taş değişimine girmeden önce her zaman şah çekme veya daha büyük bir tehdit içeren 'ara hamle' (zwischenzug) olup olmadığını kontrol et.", "intro": "Siyah at (e5) vezirine saldırıyor! Hemen d6 vezirini alırsan siyah atla c4'ü yer ve oyun eşit kalır. Önce arka sıradan yıkıcı bir ara hamle bul!", "steps": [{"moves": ["c4c8"], "reply": "d6f8", "hint": "d6'yı hemen almak yerine önce c4 vezirinle c8 kalesini şah çekerek al (ara hamle!).", "ok": "Müthiş ara hamle! Vxc8+! Siyah mat olmamak için vezirini f8'e kapatmak zorunda kaldı. Şimdi kaleni 8. yataya çıkarıp veziri açmaza al!"}, {"moves": ["d1d8"], "hint": "d1 kalesini d8'e çıkarak f8'deki siyah veziri şaha çivile!", "ok": "Harika! Kd8 ile siyah vezir düşüyor ve oyunda tam bir kale+vezir öne geçtin. Ara hamle 1800+ seviyesinin en keskin silahıdır."}]}, {"id": "strateji_greek_gift", "cat": "strateji", "catLabel": "Strateji", "level": "İleri", "title": "Yunan Hediyesi Fedası (Fxh7+)", "color": "w", "fen": "r1b2rk1/ppqn1ppp/2p1p3/3pP3/1b1P4/2PB1N2/PP3PPP/R1BQ1RK1 w - - 0 1", "principle": "e5 piyonun f6 savunma atını engelliyorsa, d3 filin + f3 atın + d1 vezirin şah kanadına bakıyorsa Fxh7+ fedasını her zaman hesapla!", "intro": "Rok atmış şaha karşı satrancın en ünlü saldırı kalıbı: Yunan Hediyesi! Siyahın f6'da savunma atı yok — filini h7'ye feda edip şah kanadını yık!", "steps": [{"moves": ["d3h7"], "reply": "g8h7", "hint": "d3'teki fili h7 piyonuna feda ederek şah çek (Fxh7+!).", "ok": "Cesur feda! Fxh7+! Şah fili almak zorunda kaldı. Şimdi f3 atınla şah çekerek şahı geri it!"}, {"moves": ["f3g5"], "reply": "h7g8", "hint": "f3'teki atı g5 karesine zıplatarak şah çek (Ag5+!).", "ok": "Mükemmel! Ag5+ ile şah geri çekildi ve h-dikeyini açtın. Şimdi vezirini hücuma sokup mat iste!"}, {"moves": ["d1h5"], "hint": "d1'deki veziri h5 karesine çıkarak h7'den durdurulamaz mat tehdidi oluştur!", "ok": "Harika! Vh5 ile siyahın savunması tamamen çöktü (Vh7# ve Vxf7+ tehditleri). Yunan Hediyesi kalıbını ustaca uyguladın!"}]}, {"id": "strateji_outpost", "cat": "strateji", "catLabel": "Strateji", "level": "Orta", "title": "İleri Karakol (Outpost) Kurma", "color": "w", "fen": "r2q1rk1/pp2bppp/2np1n2/4p1B1/4P3/2NP1N2/PPP2PPP/R2QR1K1 w - - 0 1", "principle": "Rakip piyonların asla kovamayacağı bir merkez karesi (delik) bulduğunda, o kareyi koruyan rakip taşı yok edip atını oraya yerleştir.", "intro": "Siyahın d6 ve e5 piyonları d5 karesinde kalıcı bir 'delik' bıraktı! Önce d5'i koruyan f6 atını yok et, ardından kendi atını d5 ileri karakoluna dik.", "steps": [{"moves": ["g5f6"], "reply": "e7f6", "hint": "d5 karesini koruyan f6 atını g5 filinle yok et (Fxf6!).", "ok": "Doğru stratejik karar! Fxf6 ile d5'in savunmacısını kaldırdın. Şimdi atını d5 ileri karakoluna yerleştir!"}, {"moves": ["c3d5"], "hint": "c3'teki atı d5 karesine getir (Ad5!).", "ok": "Mükemmel! d5'teki at artık hiçbir siyah piyon tarafından kovulamaz ve tüm tahtaya hükmeder."}]}, {"id": "strateji_7th_rank", "cat": "strateji", "catLabel": "Strateji", "level": "Orta", "title": "Kaleyi 7. Yataya İndirme", "color": "w", "fen": "2r3k1/pp3ppp/4p3/8/8/5N2/PPP2PPP/3R2K1 w - - 0 1", "principle": "Açık dikeyi ele geçiren kalenin en büyük hedefi 7. yataydır: hem rakip şahı 8. sıraya hapseder hem de başlangıç sırasındaki piyonlara yandan saldırır.", "intro": "d-dikeyi tamamen açık! Kaleni 7. yataya indirerek rakip şahı kilitle ve piyon toplamaya başla.", "steps": [{"moves": ["d1d7"], "reply": "g8f8", "hint": "d1'deki kaleyi açık dikeyden 7. yataya (d7) indirerek b7 piyonuna saldır.", "ok": "Harika! Kd7 ile siyah c2'yi alamazdı (Kd8# arka sıra matı!). Rakip şahını f8'e kaçtı, şimdi b7 piyonunu topla!"}, {"moves": ["d7b7"], "hint": "d7'deki kaleyle savunmasız b7 piyonunu al.", "ok": "Mükemmel! 7. yataydaki kale rakibin piyon yapısını paramparça etti ve a7 piyonu da tehdit altında."}]}, {"id": "strateji_bad_bishop", "cat": "strateji", "catLabel": "Strateji", "level": "İleri", "title": "İyi At vs Kötü Fil (Manevra)", "color": "w", "fen": "4b1k1/1p4p1/2p1p1p1/3p1p2/3P1P2/2P1P3/6PP/4N1K1 w - - 0 1", "principle": "Rakibin piyonları kendi filinin rengindeyse o fil 'kötü fil'dir; sakın değişme! Atını karşı renkteki zayıf karelere (c5/e5) yönlendirip oyunu kazan.", "intro": "Siyahın tüm piyonları beyaz karelerde olduğu için e8'deki beyaz kareli fili kendi piyonları ardında hapsolmuş! Atını e1'den c5'e yönlendirip koyu karelere sız.", "steps": [{"moves": ["e1d3"], "reply": "g8f7", "hint": "e1'deki atı d3 karesine getirerek hem c5 hem e5 koyu karelerini hedefle.", "ok": "Harika rota! Ad3 ile at canlandı. Şimdi atı c5 karesine oturtarak b7 ve e6 piyonlarına baskı kur!"}, {"moves": ["d3c5"], "reply": "b7b6", "hint": "d3'teki atı c5'e zıplat (Ac5!).", "ok": "Çok güçlü! Ac5 siyahı b6 sürmeye zorladı ve yeni zayıflıklar yarattı. Şimdi atı a4'e çekip b6'ya saldır!"}, {"moves": ["c5a4"], "hint": "c5'teki atı a4 karesine çekerek b6 piyonuna saldır (siyahın beyaz kareli fili koyu renkli b6'yı asla koruyamaz!).", "ok": "Ustaca pozisyonel oyun! Siyahın kötü fili koyu kareli b6 piyonunu koruyamaz, atın ise tüm tahtada dans ediyor."}]}, {"id": "strateji_center_break", "cat": "strateji", "catLabel": "Strateji", "level": "Orta", "title": "Merkez Kırışı (Merkezdeki Şaha Hücum)", "color": "w", "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQR1K1 w kq - 0 1", "principle": "Sen rok attın ama rakibin şahı hâlâ merkezdeyse, kenardan oynamak yerine MERKEZİ AÇ! Açılan dikeyler doğrudan rakip şaha gider.", "intro": "Rok attın ve kaleni e1'e getirdin; siyah şah ise hâlâ e8'de! c3 piyonunun desteğiyle merkezi kırıp rakibin konumunu patlat.", "steps": [{"moves": ["d2d4"], "reply": "e5d4", "hint": "d2 piyonunu d4'e sürerek merkezi kır ve c5 filine saldır (c3 piyonu d4'ü destekliyor).", "ok": "Harika! d4 merkez kırışı! Siyah almak zorunda kaldı. Şimdi piyonla geri al ve hem büyük merkez kur hem c5 filini kovala!"}, {"moves": ["c3d4"], "reply": "c5b6", "hint": "c3 piyonuyla d4'ü geri al.", "ok": "Çok iyi! Artık e4 ve d4 piyonların merkezi tamamen ele geçirdi. Şimdi e5 sürerek e-dikeyini siyah şaha doğru aç!"}, {"moves": ["e4e5"], "hint": "e4 piyonunu e5'e sürerek f6 atına saldır ve e1 kalenin önünü aç!", "ok": "Mükemmel! e5 kırışıyla e-dikeyi açılıyor ve siyah şah merkezde ateş altında kalıyor."}]}, {"id": "mat_backrank", "cat": "mat", "catLabel": "Mat", "level": "Kolay", "title": "Arka Sıra Matı (Çift Kale)", "color": "w", "fen": "3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1", "principle": "Kendi oyunlarında şahının önündeki piyonlardan birini (h3/h6) zamanında sürerek 'hava deliği' aç ki arka sıra matına yakalanma.", "intro": "Siyah şah kendi piyonlarının arkasında hapsolmuş! e-dikeyindeki çift kalenle arka sıraya hücum edip 2 hamlede mat yap.", "steps": [{"moves": ["e2e8"], "reply": "d8e8", "hint": "e2'deki kaleyi e8 karesine çıkarak şah çek (arkadaki e1 kalesi onu destekliyor).", "ok": "Harika! Ke8+ ile siyah kaleyi yemeye zorladın. Şimdi son vuruşu yap!"}, {"moves": ["e1e8"], "hint": "e1'deki kaleyle e8'deki siyah kaleyi alarak mat et.", "ok": "ŞAH MAT! Çift kale ile arka sıra matı."}]}, {"id": "mat_ladder", "cat": "mat", "catLabel": "Mat", "level": "Kolay", "title": "Merdiven Matı (Çift Kale)", "color": "w", "fen": "8/6k1/R7/1R6/8/8/8/4K3 w - - 0 1", "principle": "Çift kale ile mat ederken kaleleri aynı yataya koyma; bir kale duvar kurarken diğeri bir sıra ileri atlayarak şahı kenara iter.", "intro": "İki kale ile şahı kenara sürmenin en kolay yolu 'Merdiven Matı'dır! a6 kalen 6. yatayı kesiyor; b5 kalenle 7. yataydan şah çekip şahı en sona it.", "steps": [{"moves": ["b5b7"], "reply": "g7g8", "hint": "b5'teki kaleyi b7 karesine çıkarak şah çek; siyah şah 8. yataya kaçmak zorunda.", "ok": "Çok güzel! Kb7+ şahı son sıraya itti. Şimdi a6 kalenle 8. yataydan matı tamamla!"}, {"moves": ["a6a8"], "hint": "a6'daki kaleyi a8 karesine götürerek merdiven matını bitir.", "ok": "ŞAH MAT! Kaleleri birer sıra atlatarak rakip şahı zahmetsizce köşeye sıkıştırabilirsin."}]}, {"id": "mat_smothered", "cat": "mat", "catLabel": "Mat", "level": "Orta", "title": "Boğmaca Matı (Vezir Fedası)", "color": "w", "fen": "5r1k/6pp/7N/8/2Q5/8/5PPP/6K1 w - - 0 1", "principle": "Köşedeki şahın önündeki piyonlar kapalıysa ve atın f7/h6 hattındaysa, g8'e yapılan vezir fedası kaleyi oraya çekip boğmaca matı yaratır.", "intro": "Satranç tarihinin en ünlü mat kalıbı: Boğmaca Matı! Vezirini şahın burnunun dibine feda et ki siyah şah kendi taşları arasında boğulsun.", "steps": [{"moves": ["c4g8"], "reply": "f8g8", "hint": "c4'teki veziri g8 karesine feda et! Şah alamaz çünkü h6'daki at g8'i koruyor.", "ok": "Efsane hamle! Vg8+! Siyah kale almak zorunda kaldı ve şahın son kaçış karesini tıkadı. Şimdi atla mat et!"}, {"moves": ["h6f7"], "hint": "h6'daki atı f7 karesine zıplatarak boğmaca matını yap.", "ok": "ŞAH MAT! Boğmaca matını başarıyla tamamladın — vezir fedasının en zarif hali!"}]}, {"id": "mat_arabian", "cat": "mat", "catLabel": "Mat", "level": "Orta", "title": "Arap Matı (Kale ve At Uyumu)", "color": "w", "fen": "5rk1/3R3p/6p1/3N4/8/8/5PPP/6K1 w - - 0 1", "principle": "At f6'da (veya c6'da) durduğunda köşedeki şahın hem g8 kaçışını keser hem de kalenin h7'den yapacağı matı korur.", "intro": "At ve kale köşedeki şaha karşı mükemmel bir ikilidir! Önce atınla şahı h8 köşesine sür, ardından kalenle Arap Matı'nı yap.", "steps": [{"moves": ["d5f6"], "reply": "g8h8", "hint": "d5'teki atı f6 karesine getirerek şah çek; siyah şah h8 köşesine kaçmak zorunda kalacak.", "ok": "Harika! Af6+ şahı köşeye hapsetti ve hem g8 hem h7 karelerini kontrol ediyor. Şimdi mat et!"}, {"moves": ["d7h7"], "hint": "d7'deki kaleyle h7 piyonunu alarak mat et (f6'daki at kaleni koruyor).", "ok": "ŞAH MAT! İşte klasik Arap Matı."}]}, {"id": "acilis_italian", "cat": "acilis", "catLabel": "Açılış", "level": "Kolay", "title": "İtalyan Açılışı (Temel İlkeler)", "color": "w", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "principle": "Açılışın 3 altın kuralı: 1) Merkezi piyonla tut, 2) Atları ve filleri hızla çıkar, 3) Şahını ilk 6-8 hamlede rok ile güvene al.", "intro": "İtalyan Açılışı hem yeni başlayanların hem ustaların gözdesidir. Merkezi kontrol et, taşlarını hızla geliştir ve siyahın en zayıf karesi f7'ye baskı kur!", "steps": [{"moves": ["e2e4"], "reply": "e7e5", "hint": "Şah piyonunu iki kare ileri (e4) sürerek merkezi ele geçir ve fil ile vezirin yolunu aç.", "ok": "1. e4! Merkezi kontrol ettin. Şimdi şah kanadındaki atını geliştirip e5 piyonuna saldır."}, {"moves": ["g1f3"], "reply": "b8c6", "hint": "g1'deki atı f3 karesine geliştir (hem merkeze bakar hem de e5 piyonunu ister).", "ok": "2. Af3! Rakip Ac6 ile piyonunu korudu. Şimdi beyaz kareli filini f7'ye bakan en etkili çapraza çıkar!"}, {"moves": ["f1c4"], "reply": "f8c5", "hint": "f1'deki fili c4 karesine getirerek siyahın hassas f7 karesini hedef al.", "ok": "3. Fc4! İtalyan Açılışı kuruldu. Şimdi kısa rok atarak şahını güvene al ve kaleni oyuna sok!"}, {"moves": ["e1g1"], "hint": "Şahını e1'den g1'e götürerek kısa rok (O-O) yap.", "ok": "4. O-O! Mükemmel açılış: merkezde piyon, aktif at ve fil, güvenli şah."}]}, {"id": "acilis_london", "cat": "acilis", "catLabel": "Açılış", "level": "Kolay", "title": "Londra Sistemi (Sağlam Piramit)", "color": "w", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "principle": "d4 açılışlarında e3 sürmeden ÖNCE c1 filini f4 (veya g5) karesine çıkarmak, filin kendi piyonların ardında 'kötü fil' olmasını önler.", "intro": "Londra Sistemi siyah ne oynarsa oynasın kurabileceğin çok sağlam bir beyaz açılışıdır. Adım adım klasik Londra piramidini kuralım!", "steps": [{"moves": ["d2d4"], "reply": "d7d5", "hint": "Vezir piyonunu d4 karesine sürerek açılışı başlat.", "ok": "1. d4! Şimdi Londra Sistemi'nin imza hamlesi: siyah kareli fili piyon zincirinin dışına (f4) çıkar!"}, {"moves": ["c1f4"], "reply": "g8f6", "hint": "c1'deki fili f4 karesine geliştir (e3 sürmeden önce fili dışarı çıkarmak çok önemlidir).", "ok": "2. Ff4! Fil artık piyonların arkasında sıkışmayacak. Şimdi e3 ile merkez piyonunu destekle."}, {"moves": ["e2e3"], "reply": "e7e6", "hint": "e2 piyonunu bir kare (e3) sürerek sağlam piramidin ilk ayağını kur.", "ok": "3. e3! Şimdi şah atını doğal gelişim karesi olan f3'e çıkar."}, {"moves": ["g1f3"], "hint": "g1'deki atı f3 karesine geliştir.", "ok": "Harika! Londra Sistemi'nin temel iskeletini (d4, Ff4, e3, Af3) kurdun."}]}, {"id": "acilis_qg", "cat": "acilis", "catLabel": "Açılış", "level": "Orta", "title": "Vezir Gambiti (Merkez Baskısı)", "color": "w", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "principle": "Vezir Gambiti'nde c4 piyonu gerçek bir feda değildir; amaç siyahın d5 merkez piyonunu kanattan saptırıp merkezi e4+d4 ile ele geçirmektir.", "intro": "Dünya şampiyonlarının en çok tercih ettiği açılış: Vezir Gambiti! d5 karesine adım adım baskı kurarak siyahı savunmaya zorla.", "steps": [{"moves": ["d2d4"], "reply": "d7d5", "hint": "Vezir piyonunu d4 karesine sür.", "ok": "1. d4! Şimdi Vezir Gambiti'nin ana hamlesi: c4 ile siyahın d5 merkez piyonuna yan taraftan saldır!"}, {"moves": ["c2c4"], "reply": "e7e6", "hint": "c2 piyonunu c4'e sür (Vezir Gambiti).", "ok": "2. c4! Siyah e6 ile gambiti reddetti. Şimdi vezir atını geliştirip d5 karesine baskıyı artır!"}, {"moves": ["b1c3"], "reply": "g8f6", "hint": "b1'deki atı c3 karesine geliştir (d5 ve e4 karelerini kontrol eder).", "ok": "3. Ac3! Siyah Af6 oynayarak d5'i korudu. Şimdi f6 atını açmaza alarak d5 üzerindeki baskıyı zirveye çıkar!"}, {"moves": ["c1g5"], "hint": "c1'deki fili g5 karesine getirerek f6 atını vezire açmaza al.", "ok": "Harika! 4. Fg5 ile klasik Vezir Gambiti kurulumunu tamamladın."}]}, {"id": "acilis_sicilian", "cat": "acilis", "catLabel": "Açılış", "level": "Orta", "title": "Sicilya Savunması (Siyah ile)", "color": "b", "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1", "principle": "Sicilya'nın kalbi c-piyonunu d4 merkez piyonuyla değişmektir; böylece oyun ortasında ekstra merkez piyonu ve yarı açık c-dikeyi kazanırsın.", "intro": "Beyaz 1. e4 oynadı! Siyahla kazanmak için oynanan en keskin cevap Sicilya Savunması'dır. Kanat piyonunu merkez piyonuyla değişip c-dikeyini aç!", "steps": [{"moves": ["c7c5"], "reply": "g1f3", "hint": "c7 piyonunu c5'e sürerek d4 karesini kontrol et (Sicilya Savunması).", "ok": "1... c5! Asimetrik ve agresif bir savaş başlattın. Şimdi d6 sürerek e5 karesini kontrol et ve filinin yolunu aç."}, {"moves": ["d7d6"], "reply": "d2d4", "hint": "d7 piyonunu d6'ya sür.", "ok": "2... d6! Beyaz 3. d4 ile merkezi açtı. Şimdi c-piyonunla beyazın merkez d4 piyonunu değiş!"}, {"moves": ["c5d4"], "reply": "f3d4", "hint": "c5 piyonunla d4'teki beyaz piyonu al (kanat piyonuna karşılık merkez piyonu!).", "ok": "3... cxd4! Artık senin iki merkez piyonun (d, e), beyazın tek merkez piyonu (e) var. Şimdi Af6 ile beyazın e4 piyonuna saldır!"}, {"moves": ["g8f6"], "hint": "g8'deki atı f6'ya geliştirerek e4 piyonuna baskı kur.", "ok": "Mükemmel! Sicilya Savunması'nın ana fikrini kavradın: yarı açık c-dikeyinde baskı ve merkez üstünlüğü."}]}, {"id": "acilis_scholars_def", "cat": "acilis", "catLabel": "Açılış", "level": "Kolay", "title": "Çoban Matı Savunması (Siyah)", "color": "b", "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2", "principle": "Rakip vezirini erken oyuna soktuğunda panik yapma; önce tehdit edilen piyonu koru, sonra gelişim hamleleriyle veziri kovalayarak tempo kazan.", "intro": "Beyaz 2. Vh5 oynayarak erken Çoban Matı tuzağı kuruyor! Panik yapma: önce e5 piyonunu koru, sonra beyaz veziri kovalayarak gelişim üstünlüğü kazan.", "steps": [{"moves": ["b8c6"], "reply": "f1c4", "hint": "Dikkat! Hemen g6 oynarsan Vxe5+ hem şah çeker hem h8 kaleni alır! Önce Ac6 ile e5 piyonunu koru.", "ok": "Harika! Ac6 hem taşı geliştirdi hem e5 piyonunu korudu. Şimdi beyaz Fc4 ile f7'den mat istiyor — veziri piyonla kov!"}, {"moves": ["g7g6"], "reply": "h5f3", "hint": "Artık e5 korunduğu için g7 piyonunu g6'ya sürerek beyaz vezire saldır ve f7 yolunu kes.", "ok": "Çok doğru! Beyaz Vf3 ile tekrar f7'den mat istiyor. Şah atını geliştirerek matı tamamen engelle!"}, {"moves": ["g8f6"], "hint": "g8'deki atı f6'ya getirerek f3 vezirinin f7 yolunu kapat.", "ok": "Mükemmel savunma! Çoban Matı tuzağını tamamen boşa çıkardın ve iki atını geliştirerek oyunda öne geçtin."}]}, {"id": "oyunsonu_promo", "cat": "oyunsonu", "catLabel": "Oyun Sonu", "level": "Kolay", "title": "Şah Önde Piyon Terfisi", "color": "w", "fen": "5k2/8/4K3/4P3/8/8/8/8 w - - 0 1", "principle": "Piyon oyun sonunda şah saldırı taşıdır! Şahını piyonunun ÖNÜNE geçirip terfi karesini tuttuğunda piyonu durdurmak imkânsızlaşır.", "intro": "Piyonu vezir yapmadan önce terfi karesini (e8) kendi şahınla kontrol altına al! Şahınla e8'i tutan kareye git, sonra piyonu vezire sür.", "steps": [{"moves": ["e6d7"], "reply": "f8f7", "hint": "Şahı d7 karesine götürerek e8 terfi karesini kalıcı olarak kontrol altına al.", "ok": "Harika! Şd7 artık e8 terfi karesini tamamen koruyor. Şimdi piyonu şah çekerek ilerlet!"}, {"moves": ["e5e6"], "reply": "f7f8", "hint": "e5 piyonunu e6'ya sürerek şah çek.", "ok": "Çok iyi! Piyonu bir kare daha ilerlet (e7+) ve siyah şahı yoldan çek."}, {"moves": ["e6e7"], "reply": "f8f7", "hint": "e6 piyonunu e7'ye sür.", "ok": "Son adım: piyonu e8'e sürüp vezir yap!"}, {"moves": ["e7e8q"], "hint": "e7 piyonunu e8 karesine sürerek Vezir (♕) seç.", "ok": "Tebrikler! Şahınla terfi karesini önceden tutarak piyonu tertemiz vezire çıkardın."}]}, {"id": "oyunsonu_opposition", "cat": "oyunsonu", "catLabel": "Oyun Sonu", "level": "Orta", "title": "Muhalefet (Opposition) Kuralı", "color": "w", "fen": "8/8/3k4/8/3KP3/8/8/8 w - - 0 1", "principle": "İki şah karşı karşıya ve aralarında 1 kare varken hamle sırası rakipteyse 'muhalefet' sendedir; rakip şah kenara çekilmek zorunda kalır ve yol açılır.", "intro": "Piyon oyun sonlarının altın kuralı 'Muhalefet'tir! Piyonu sürüp ardından şahınla tam rakip şahın karşısına geçerek muhalefeti kap.", "steps": [{"moves": ["e4e5"], "reply": "d6e6", "hint": "Önce e4 piyonunu e5'e sürerek şah çek; siyah şah e6'ya gelip piyonu durdurmaya çalışacak.", "ok": "Doğru! Siyah Şe6 geldi. Şimdi kritik an: şahını tam siyah şahın karşısına (arada 1 kare kalacak şekilde) getirip muhalefeti al!"}, {"moves": ["d4e4"], "reply": "e6e7", "hint": "Şahını e4 karesine getirerek (Şe4) e6'daki siyah şaha doğrudan muhalefet yap!", "ok": "Mükemmel! Şe4 ile muhalefeti aldın; siyah şah geri çekilmek zorunda kaldı. Şimdi şahını öne (d5 veya f5) çıkar!"}, {"moves": ["e4d5", "e4f5"], "hint": "Şahını d5 (veya f5) karesine çıkarak piyonunun önüne geç!", "ok": "Harika! Muhalefeti kazanıp şahını piyonun önüne geçirdin — bu konum artık tamamen kazançtır."}]}, {"id": "oyunsonu_queenmate", "cat": "oyunsonu", "catLabel": "Oyun Sonu", "level": "Kolay", "title": "Vezir ile Pat Yapmadan Mat", "color": "w", "fen": "7k/8/4K3/Q7/8/8/8/8 w - - 0 1", "principle": "Vezirle mat ederken rakip şaha her zaman en az 2 kare nefes payı bırak, kendi şahını yaklaştır ve son darbeyi şahın desteğiyle vur.", "intro": "Vezirle mat ederken en büyük tehlike pat yapmaktır. Önce şahını yaklaştırıp destek ver, sonra 2. hamlede tertemiz mat et!", "steps": [{"moves": ["e6f7"], "reply": "h8h7", "hint": "Şahını f7 karesine getirerek g8, g7 ve g6 kaçış karelerini tamamen kapat.", "ok": "Harika! Şf7 siyah şahın tüm kaçışlarını kesti. Şimdi vezirinle h5 karesinden mat et!"}, {"moves": ["a5h5"], "hint": "a5'teki veziri h5 karesine götürerek h7'deki şahı mat et.", "ok": "ŞAH MAT! Vezir oyun sonunda şahını yaklaştırarak pat tehlikesine girmeden hızlıca mat edebilirsin."}]}, {"id": "oyunsonu_lucena", "cat": "oyunsonu", "catLabel": "Oyun Sonu", "level": "İleri", "title": "Lucena Pozisyonu (Köprü Kurma)", "color": "w", "fen": "4K3/4P1k1/8/8/8/8/2r5/5R2 w - - 0 1", "principle": "Kale oyun sonlarında şahın 7. yataydaki piyonunun önünde sıkıştıysa, kaleni 4. yataya kaldırıp şahın çıktıktan sonra şah çekişlerini 'köprü' ile kes (Lucena Tekniği).", "intro": "Kale oyun sonlarının en önemli kazanç tekniği: Lucena Köprüsü! Şahın e8'de kendi piyonunu tıkıyor. Önce kaleni 4. yataya kaldır, sonra şahını çıkarıp köprü kur!", "steps": [{"moves": ["f1f4"], "reply": "c2c1", "hint": "f1'deki kaleyi 4. yataya (f4) kaldırarak ileride şah çekişlerini kesecek 'köprü'yü hazırla!", "ok": "Mükemmel! Kf4! Bu hamle olmadan siyah sonsuza kadar arkadan şah çekerdi. Şimdi şahını e8'den d7'ye çıkar!"}, {"moves": ["e8d7"], "reply": "c1d1", "hint": "Şahı e8'den d7'ye oynayarak e8 terfi karesini boşalt.", "ok": "Çok iyi! Siyah Kd1+ ile şah çekmeye başladı. Şahını c6 karesine indir!"}, {"moves": ["d7c6"], "reply": "d1c1", "hint": "Şahını c6 karesine oynayarak şah çekişinden kurtul ve 5. yataya yaklaş.", "ok": "Süper! Siyah tekrar Kc1+ çekti. Şimdi şahını d5'e indirerek 4. yataydaki köprüye ulaş!"}, {"moves": ["c6d5"], "reply": "c1d1", "hint": "Şahını d5 karesine getir (bir sonraki hamlede köprü kapanacak!).", "ok": "Final hamlesi! Siyah Kd1+ çekti — şimdi 4. yataydaki kaleni d4'e kapatıp köprüyü tamamla!"}, {"moves": ["f4d4"], "hint": "f4'teki kaleyi d4 karesine getirerek (Kd4!) şah çekişini şahın koruması altında kes!", "ok": "USTA İŞİ! Lucena Köprüsü kuruldu: siyah şah çekemez ve e7 piyonu durdurulamaz şekilde vezir olur!"}]}];
+  let completed = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem("chess_academy_done") || "{}");
+    if (saved && typeof saved === "object") completed = saved;
+  } catch (e) {}
+
+  let activeCat = "all";
+  let currentLessonIdx = 0;
+  let stepIdx = 0;
+  let lessonDone = false;
+  let waitingReply = false;
+  let game = new MiniChess.Game();
+
+  const boardUI = createInteractiveBoard({
+    squares: "learnBoardSquares",
+    pieces: "learnBoardPieces",
+    fx: "learnBoardFx",
+    promoOverlay: "learnPromoOverlay",
+    promoGrid: "learnPromoGrid"
+  }, handleLessonMove);
+
+  function saveProgress() {
+    try { localStorage.setItem("chess_academy_done", JSON.stringify(completed)); } catch (e) {}
+  }
+
+  function updateProgressUI() {
+    const doneCnt = LESSONS.filter(l => completed[l.id]).length;
+    const pct = Math.round((doneCnt / LESSONS.length) * 100);
+    document.getElementById("learnProgText").textContent = `${doneCnt} / ${LESSONS.length} Tamamlandı`;
+    document.getElementById("learnProgFill").style.width = `${pct}%`;
+  }
+
+  function renderLessonList() {
+    const listEl = document.getElementById("learnLessonList");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    const curId = LESSONS[currentLessonIdx] ? LESSONS[currentLessonIdx].id : "";
+
+    LESSONS.forEach((l, idx) => {
+      if (activeCat === "ileri") {
+        if (l.level !== "İleri") return;
+      } else if (activeCat !== "all" && l.cat !== activeCat) {
+        return;
+      }
+      const isDone = Boolean(completed[l.id]);
+      const lvlCls = l.level === "İleri" ? "ileri" : (l.level === "Orta" ? "orta" : "kolay");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lesson-item" + (l.id === curId ? " active" : "") + (isDone ? " done" : "");
+      btn.innerHTML = `
+        <div class="lesson-item-top">
+          <span>${l.catLabel} <span class="lvl-tag ${lvlCls}">${l.level}</span></span>
+          <span class="lesson-badge ${isDone ? "done" : ""}">${isDone ? "✓ Bitti" : (l.steps.length + " adım")}</span>
+        </div>
+        <div class="lesson-item-title">${l.title}</div>
+      `;
+      btn.addEventListener("click", () => loadLesson(idx));
+      listEl.appendChild(btn);
+    });
+  }
+
+  function setLessonCoach(text, tone = "") {
+    const box = document.getElementById("learnCoachBox");
+    const txt = document.getElementById("learnCoachText");
+    if (box) box.className = "coach-box" + (tone ? (" " + tone) : "");
+    if (txt) txt.textContent = text;
+  }
+
+  function updateStepBadge() {
+    const l = LESSONS[currentLessonIdx];
+    const badge = document.getElementById("learnStepBadge");
+    if (!badge || !l) return;
+    if (lessonDone) {
+      badge.textContent = "✓ Tamamlandı";
+      badge.className = "ctrl-badge";
+    } else {
+      badge.textContent = `Adım ${Math.min(stepIdx + 1, l.steps.length)}/${l.steps.length}`;
+      badge.className = "ctrl-badge off";
+    }
+  }
+
+  function loadLesson(idx) {
+    currentLessonIdx = Math.max(0, Math.min(LESSONS.length - 1, idx));
+    const l = LESSONS[currentLessonIdx];
+    stepIdx = 0;
+    lessonDone = false;
+    waitingReply = false;
+    game = new MiniChess.Game(l.fen);
+
+    document.getElementById("learnLessonTitle").textContent = `${l.catLabel} (${l.level}): ${l.title}`;
+    setLessonCoach(l.intro, "");
+    const pBox = document.getElementById("learnPrincipleBox");
+    if (pBox) {
+      if (l.principle) {
+        pBox.innerHTML = `<b>📚 Altın Prensip:</b> ${l.principle}`;
+        pBox.style.display = "block";
+      } else {
+        pBox.style.display = "none";
+      }
+    }
+    updateStepBadge();
+
+    boardUI.setHint("", "");
+    boardUI.clearSelection();
+    boardUI.setOrientation(l.color);
+    boardUI.setEnabled(true);
+    boardUI.render(game, null);
+    renderLessonList();
+  }
+
+  function handleLessonMove(moveObj) {
+    if (lessonDone || waitingReply) return;
+    const l = LESSONS[currentLessonIdx];
+    const step = l.steps[stepIdx];
+    if (!step) return;
+
+    const accepted = step.moves || [];
+    if (!accepted.includes(moveObj.uci)) {
+      const toSq = moveObj.uci.slice(2, 4);
+      boardUI.flashWrong(toSq);
+      SoundFX.playWoodTap(0.5);
+      setLessonCoach(`Tam olarak o değil! İpucu: ${step.hint}`, "err");
+      return;
+    }
+
+    // Doğru hamle!
+    const rec = game.makeMove(moveObj);
+    boardUI.setHint("", "");
+    boardUI.render(game, rec);
+    if (rec) SoundFX.playForMove(rec, false);
+
+    stepIdx++;
+    if (stepIdx >= l.steps.length) {
+      lessonDone = true;
+      completed[l.id] = true;
+      saveProgress();
+      updateProgressUI();
+      updateStepBadge();
+      boardUI.setEnabled(false);
+      setLessonCoach("🎉 " + step.ok, "good");
+      SoundFX.playGameOver("win", "checkmate");
+      renderLessonList();
+      return;
+    }
+
+    setLessonCoach("✓ " + step.ok, "good");
+    updateStepBadge();
+
+    if (step.reply) {
+      waitingReply = true;
+      boardUI.setEnabled(false);
+      setTimeout(() => {
+        waitingReply = false;
+        const rRec = game.makeMove(step.reply);
+        boardUI.render(game, rRec);
+        if (rRec) SoundFX.playForMove(rRec, false);
+        boardUI.setEnabled(true);
+      }, 480);
+    }
+  }
+
+  function init() {
+    const catsEl = document.getElementById("learnCats");
+    if (catsEl) {
+      catsEl.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".cat-chip");
+        if (!btn) return;
+        activeCat = btn.dataset.cat || "all";
+        for (const c of catsEl.querySelectorAll(".cat-chip")) {
+          c.classList.toggle("active", c === btn);
+        }
+        renderLessonList();
+      });
+    }
+
+    document.getElementById("learnHintBtn").addEventListener("click", () => {
+      if (lessonDone || waitingReply) return;
+      const l = LESSONS[currentLessonIdx];
+      const step = l && l.steps[stepIdx];
+      if (!step) return;
+      const uci = step.moves[0];
+      boardUI.setHint(uci.slice(0, 2), uci.slice(2, 4));
+      setLessonCoach("💡 " + step.hint, "warn");
+    });
+
+    document.getElementById("learnRetryBtn").addEventListener("click", () => loadLesson(currentLessonIdx));
+    document.getElementById("learnPrevBtn").addEventListener("click", () => {
+      loadLesson((currentLessonIdx - 1 + LESSONS.length) % LESSONS.length);
+    });
+    document.getElementById("learnNextBtn").addEventListener("click", () => {
+      loadLesson((currentLessonIdx + 1) % LESSONS.length);
+    });
+
+    updateProgressUI();
+    // İlk tamamlanmamış dersi aç
+    const firstUnfinished = LESSONS.findIndex(l => !completed[l.id]);
+    loadLesson(firstUnfinished >= 0 ? firstUnfinished : 0);
+  }
+
+  return { init };
+})();
+
+// ===================== ANA SEKME YÖNETİMİ (CANLI / BOTLA OYNA / DERSLER) =====================
+function initAppNavigation() {
+  const tabs = [
+    { btn: "navLiveBtn", view: "liveView" },
+    { btn: "navPlayBtn", view: "playView" },
+    { btn: "navLearnBtn", view: "learnView" }
+  ];
+  let playInited = false;
+  let learnInited = false;
+
+  function switchTab(targetView) {
+    for (const t of tabs) {
+      const b = document.getElementById(t.btn);
+      const v = document.getElementById(t.view);
+      const active = (t.view === targetView);
+      if (b) b.classList.toggle("active", active);
+      if (v) v.classList.toggle("active", active);
+    }
+    if (targetView === "playView" && !playInited) {
+      playInited = true;
+      PlayBotApp.init();
+    } else if (targetView === "learnView" && !learnInited) {
+      learnInited = true;
+      ChessAcademyApp.init();
+    }
+  }
+
+  for (const t of tabs) {
+    const b = document.getElementById(t.btn);
+    if (b) b.addEventListener("click", () => switchTab(t.view));
+  }
+}
+
+initAppNavigation();
+
 </script>
 </body>
 </html>
