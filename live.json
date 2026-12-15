@@ -1,24 +1,8 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://66d8fcd35aba8b.app.lhr.life",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797344822,
-  "last_result": {
-    "id": 2,
-    "finished_at": 1797344804,
-    "game_idx": 2,
-    "max_games": 2,
-    "outcome": "Kazandın",
-    "reason": "Şah mat",
-    "reason_code": "checkmate",
-    "tone": "win",
-    "opp_name": "EnchantedBarge",
-    "opp_rating": "1910",
-    "wins": 2,
-    "draws": 0,
-    "losses": 0,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797358262
 }
