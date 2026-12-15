@@ -1,24 +1,12 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://93f983ad783455.app.lhr.life",
+  "backup_url": "",
+  "urls": [
+    "https://93f983ad783455.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797360273,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797360262,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kaybettin",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "loss",
-    "opp_name": "GreatWhiteSharkKid",
-    "opp_rating": "2046",
-    "wins": 1,
-    "draws": 0,
-    "losses": 2,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797361306
 }
