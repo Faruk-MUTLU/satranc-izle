@@ -1,24 +1,8 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://03b41b9e458a0e.app.lhr.life",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797314205,
-  "last_result": {
-    "id": 2,
-    "finished_at": 1797314194,
-    "game_idx": 2,
-    "max_games": 2,
-    "outcome": "Kazandın",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "IntriguedVogue",
-    "opp_rating": "1818",
-    "wins": 2,
-    "draws": 0,
-    "losses": 0,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797343139
 }
