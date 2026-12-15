@@ -1,10 +1,10 @@
 {
-  "online": true,
-  "url": "https://excellence-rentals-aug-deaths.trycloudflare.com",
+  "online": false,
+  "url": "",
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797344804,
+  "updated_at": 1797344822,
   "last_result": {
     "id": 2,
     "finished_at": 1797344804,
