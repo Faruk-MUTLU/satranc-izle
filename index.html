@@ -372,6 +372,21 @@
   .lvl-tag.kolay{background:#1e3623;color:#86efac}
   .lvl-tag.orta{background:#3b2f14;color:#fcd34d}
   .lvl-tag.ileri{background:#3f1e2e;color:#f9a8d4}
+
+  /* ===== HATALARIMDAN ÇALIŞ (MISTAKES BANK) ===== */
+  .learn-subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
+  .learn-subtab{padding:7px 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+  .learn-subtab:hover{color:var(--text);background:#282622}
+  .learn-subtab.active{background:#382c17;border-color:#b88a32;color:#fde68a}
+  .learn-subtab.mistakes-tab.active{background:#3f2020;border-color:#b84b4b;color:#fecaca}
+  .mistake-pill{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#2d2b27;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mistake-pill.has{background:#b91c1c;color:#fff}
+  .mistake-toolbar{display:flex;gap:6px;flex-wrap:wrap}
+  .mistake-toolbar .ctrl-btn{flex:1;min-width:120px}
+  .mistake-empty{padding:14px 10px;border-radius:9px;border:1px dashed #45423a;background:#191815;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:1.45;color:var(--muted)}
+  .mistake-drop{font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:#471f1f;color:#fca5a5;font-variant-numeric:tabular-nums}
+  .mistake-del{background:transparent;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 3px;line-height:1;opacity:.7}
+  .mistake-del:hover{color:#fca5a5;opacity:1}
 </style>
 </head>
 <body>
@@ -719,7 +734,12 @@
 
   <!-- ==================== DERSLER / SATRANÇ AKADEMİSİ BÖLÜMÜ ==================== -->
   <div id="learnView" class="view-section">
-    <div class="learn-progress-card">
+    <div class="learn-subtabs" role="tablist">
+      <button id="learnModeAcademyBtn" class="learn-subtab active" type="button" role="tab">📚 Akademi (24 Ders)</button>
+      <button id="learnModeMistakesBtn" class="learn-subtab mistakes-tab" type="button" role="tab">🔁 Hatalarımdan Çalış <span id="mistakesCountBadge" class="mistake-pill">0</span></button>
+    </div>
+
+    <div id="learnAcademyCard" class="learn-progress-card">
       <div class="learn-prog-top">
         <span>🎓 Satranç Akademisi</span>
         <span id="learnProgText" style="color:#a9e36f">0 / 24 Tamamlandı</span>
@@ -735,6 +755,22 @@
         <button class="cat-chip" data-cat="ileri" type="button">🔥 İleri Seviye</button>
       </div>
       <div id="learnLessonList" class="lesson-list"></div>
+    </div>
+
+    <div id="learnMistakesCard" class="learn-progress-card" style="display:none">
+      <div class="learn-prog-top">
+        <span>🔁 Kişisel Hata Bankası</span>
+        <span id="mistakesStatsText" style="color:#fcd34d">0 Bekleyen • 0 Çözülen</span>
+      </div>
+      <div class="mistake-toolbar">
+        <button id="scanLiveMistakesBtn" class="ctrl-btn primary" type="button" title="Canlı İzle sekmesindeki son maçı hatalar için tara">📡 Canlı Maçı Tara</button>
+        <button id="clearSolvedMistakesBtn" class="ctrl-btn" type="button" title="Çözülen hataları listeden temizle">🧹 Çözülenleri Temizle</button>
+      </div>
+      <div id="mistakesEmptyBox" class="mistake-empty">
+        <div>Henüz kaydedilmiş hata yok! <b>🤖 Botla Oyna</b> sekmesinde maç yaptığında büyük hataların otomatik buraya eklenir. İstersen <b>📡 Canlı Maçı Tara</b> ile canlı paneldeki son maçı da analiz edebilirsin.</div>
+        <button id="goPlayFromMistakesBtn" class="ctrl-btn primary" type="button">🤖 Botla Oyna'ya Git</button>
+      </div>
+      <div id="mistakesList" class="lesson-list" style="display:none"></div>
     </div>
 
     <div id="learnCoachBox" class="coach-box">
@@ -4584,6 +4620,183 @@ function createInteractiveBoard(ids, onMoveAttempt) {
   return { render, setOrientation, getOrientation, setEnabled, setHint, clearSelection, flashWrong };
 }
 
+
+// ===================== KİŞİSEL HATA BANKASI (HATALARIMDAN ÇALIŞ) =====================
+const MistakesBank = (() => {
+  const STORAGE_KEY = "chess_academy_mistakes_v1";
+  const MAX_ITEMS = 60;
+  let items = [];
+  let listeners = [];
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(raw)) {
+        items = raw.filter(x => x && x.fen && x.bestMoveUci && x.badMoveUci);
+      }
+    } catch (e) {
+      items = [];
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+    for (const fn of listeners) {
+      try { fn(); } catch (e) {}
+    }
+  }
+
+  function normFenKey(fen) {
+    return String(fen || "").trim().split(/\s+/).slice(0, 4).join(" ");
+  }
+
+  function add(entry) {
+    if (!entry || !entry.fen || !entry.bestMoveUci || !entry.badMoveUci) return null;
+    const fKey = normFenKey(entry.fen);
+    const existingIdx = items.findIndex(x => normFenKey(x.fen) === fKey && x.badMoveUci === entry.badMoveUci);
+    if (existingIdx >= 0) {
+      const ex = items.splice(existingIdx, 1)[0];
+      ex.solved = false;
+      ex.dropCp = Math.max(ex.dropCp || 0, entry.dropCp || 0);
+      ex.bestMoveUci = entry.bestMoveUci;
+      ex.bestMoveSan = entry.bestMoveSan || ex.bestMoveSan;
+      ex.createdAt = Date.now();
+      items.unshift(ex);
+      save();
+      return ex;
+    }
+
+    const item = {
+      id: "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      fen: entry.fen,
+      color: entry.color === "b" ? "b" : "w",
+      badMoveUci: entry.badMoveUci,
+      badMoveSan: entry.badMoveSan || entry.badMoveUci,
+      bestMoveUci: entry.bestMoveUci,
+      bestMoveSan: entry.bestMoveSan || entry.bestMoveUci,
+      bestPiece: entry.bestPiece || "",
+      dropCp: Math.round(entry.dropCp || 200),
+      moveNum: entry.moveNum || 1,
+      source: entry.source || "Botla Oyna",
+      createdAt: Date.now(),
+      solved: false
+    };
+    items.unshift(item);
+
+    // Kapasite sınırı: önce en eski çözülmüşleri çıkar
+    while (items.length > MAX_ITEMS) {
+      let dropIdx = -1;
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (items[i].solved) { dropIdx = i; break; }
+      }
+      if (dropIdx >= 0) items.splice(dropIdx, 1);
+      else items.pop();
+    }
+    save();
+    return item;
+  }
+
+  function markSolved(id) {
+    const it = items.find(x => x.id === id);
+    if (!it) return false;
+    it.solved = true;
+    save();
+    return true;
+  }
+
+  function remove(id) {
+    const before = items.length;
+    items = items.filter(x => x.id !== id);
+    if (items.length !== before) save();
+  }
+
+  function clearSolved() {
+    const before = items.length;
+    items = items.filter(x => !x.solved);
+    if (items.length !== before) save();
+    return before - items.length;
+  }
+
+  function getAll() { return items.slice(); }
+  function getUnsolvedCount() { return items.filter(x => !x.solved).length; }
+  function getSolvedCount() { return items.filter(x => x.solved).length; }
+  function subscribe(fn) { if (typeof fn === "function") listeners.push(fn); }
+
+  function scanLiveGameAsync(onProgress, onDone) {
+    const hist = Array.isArray(liveHistory) ? liveHistory : [];
+    const ucMoves = hist.slice(1).map(h => h && h.uci).filter(Boolean);
+    if (ucMoves.length < 4) {
+      onDone({ ok: false, added: 0, msg: "Taranacak yeterli canlı maç hamlesi yok (en az 4 hamle gerekli)." });
+      return;
+    }
+
+    const targetSide = (latestState && latestState.orientation === "black") ? "b" : "w";
+    const oppLabel = (latestState && latestState.opp_name) ? ("vs " + latestState.opp_name) : "Canlı Maç";
+    const g = new MiniChess.Game();
+    let idx = 0;
+    let added = 0;
+
+    function step() {
+      if (idx >= ucMoves.length) {
+        onDone({ ok: true, added, scanned: ucMoves.length });
+        return;
+      }
+      const uci = ucMoves[idx];
+      const fenBefore = g.fen();
+      const sideNow = g.turn;
+      const moveNum = g.fullmove;
+
+      if (sideNow === targetSide && idx >= 2) {
+        const beforeBest = ChessAI.searchBest(g, "medium", 75);
+        const legalBefore = g.generateLegalMoves();
+        const bestSan = (beforeBest && beforeBest.move) ? g.moveToSan(beforeBest.move, legalBefore) : "";
+        const rec = g.makeMove(uci);
+        if (!rec) {
+          onDone({ ok: true, added, scanned: idx });
+          return;
+        }
+        if (beforeBest && beforeBest.move && beforeBest.move.uci !== uci) {
+          const afterCheck = ChessAI.searchBest(g, "medium", 75);
+          const sign = sideNow === "w" ? 1 : -1;
+          const beforePov = beforeBest.cpWhite * sign;
+          const afterPov = afterCheck.cpWhite * sign;
+          const drop = beforePov - afterPov;
+          if (drop >= 200 && beforePov > -450 && afterPov < 550) {
+            add({
+              fen: fenBefore,
+              color: sideNow,
+              badMoveUci: uci,
+              badMoveSan: rec.san,
+              bestMoveUci: beforeBest.move.uci,
+              bestMoveSan: bestSan || beforeBest.move.uci,
+              bestPiece: beforeBest.move.piece,
+              dropCp: Math.round(drop),
+              moveNum,
+              source: oppLabel
+            });
+            added++;
+          }
+        }
+      } else {
+        const rec = g.makeMove(uci);
+        if (!rec) {
+          onDone({ ok: true, added, scanned: idx });
+          return;
+        }
+      }
+
+      idx++;
+      if (onProgress) onProgress(idx, ucMoves.length);
+      setTimeout(step, 0);
+    }
+
+    setTimeout(step, 0);
+  }
+
+  load();
+  return { add, markSolved, remove, clearSolved, getAll, getUnsolvedCount, getSolvedCount, subscribe, scanLiveGameAsync };
+})();
+
 // ===================== BOTLA OYNA UYGULAMASI =====================
 const PlayBotApp = (() => {
   let game = new MiniChess.Game();
@@ -4754,11 +4967,12 @@ const PlayBotApp = (() => {
   function handleUserMove(moveObj) {
     if (botThinking || pendingBlunderCheck || game.turn !== playerColor) return;
 
-    // Koç modu açıksa hamle öncesi konumu hızlıca değerlendir (derinlik 2, <25ms)
-    let beforeBest = null;
-    if (coachMode) {
-      beforeBest = ChessAI.searchBest(game, "medium", 120);
-    }
+    // Hamle öncesi konumu hızlıca değerlendir (Koç uyarısı + Hata Bankası kaydı için)
+    const fenBefore = game.fen();
+    const moveNumBefore = game.fullmove;
+    const beforeBest = ChessAI.searchBest(game, "medium", 115);
+    const legalBefore = game.generateLegalMoves();
+    const beforeBestSan = (beforeBest && beforeBest.move) ? game.moveToSan(beforeBest.move, legalBefore) : "";
 
     const rec = game.makeMove(moveObj);
     if (!rec) return;
@@ -4771,30 +4985,45 @@ const PlayBotApp = (() => {
     const evalNowW = ChessAI.evaluateWhite(game);
     updateEvalBar(evalNowW);
 
-    // Koç Modu büyük hata (blunder) kontrolü
-    if (coachMode && beforeBest && beforeBest.move && beforeBest.move.uci !== moveObj.uci) {
-      const afterCheck = ChessAI.searchBest(game, "medium", 140);
+    // Büyük hata (blunder) tespiti ve Hata Bankasına kayıt
+    if (beforeBest && beforeBest.move && beforeBest.move.uci !== moveObj.uci) {
+      const afterCheck = ChessAI.searchBest(game, "medium", 125);
       const sign = playerColor === "w" ? 1 : -1;
       const beforePov = beforeBest.cpWhite * sign;
       const afterPov = afterCheck.cpWhite * sign;
       const drop = beforePov - afterPov;
 
-      if (drop >= 190 && beforePov > -450 && afterPov < 550) {
-        pendingBlunderCheck = true;
-        boardUI.setEnabled(false);
-        const fSq = beforeBest.move.uci.slice(0, 2);
-        const tSq = beforeBest.move.uci.slice(2, 4);
-        const pName = MiniChess.PIECE_TR[beforeBest.move.piece.toLowerCase()] || "taş";
-        setCoach(
-          `⚠️ Dikkat! ${rec.san} hamlesi önemli bir avantaj/taş kaybettiriyor (~${(drop / 100).toFixed(1)} puan). Bunun yerine ${fSq} → ${tSq} (${pName}) çok daha güçlüydü. Geri alıp tekrar denemek ister misin?`,
-          "warn",
-          true
-        );
-        updateHeaderAndMoves();
-        return;
-      } else if (drop <= 25 && (rec.cap || rec.check || rec.castle)) {
+      if (drop >= 180 && beforePov > -450 && afterPov < 550) {
+        MistakesBank.add({
+          fen: fenBefore,
+          color: playerColor,
+          badMoveUci: moveObj.uci,
+          badMoveSan: rec.san,
+          bestMoveUci: beforeBest.move.uci,
+          bestMoveSan: beforeBestSan || beforeBest.move.uci,
+          bestPiece: beforeBest.move.piece,
+          dropCp: Math.round(drop),
+          moveNum: moveNumBefore,
+          source: LEVEL_NAMES[level] || "Botla Oyna"
+        });
+
+        if (coachMode) {
+          pendingBlunderCheck = true;
+          boardUI.setEnabled(false);
+          const fSq = beforeBest.move.uci.slice(0, 2);
+          const tSq = beforeBest.move.uci.slice(2, 4);
+          const pName = MiniChess.PIECE_TR[beforeBest.move.piece.toLowerCase()] || "taş";
+          setCoach(
+            `⚠️ Dikkat! ${rec.san} hamlesi önemli bir avantaj/taş kaybettiriyor (~${(drop / 100).toFixed(1)} puan). Bunun yerine ${fSq} → ${tSq} (${pName}) çok daha güçlüydü. (💾 Hatalarımdan Çalış'a kaydedildi)`,
+            "warn",
+            true
+          );
+          updateHeaderAndMoves();
+          return;
+        }
+      } else if (coachMode && drop <= 25 && (rec.cap || rec.check || rec.castle)) {
         setCoach(`✓ Güzel hamle (${rec.san})! Doğru yoldasın.`, "good", false);
-      } else {
+      } else if (coachMode) {
         setCoach(`Hamlen: ${rec.san}. Bot düşünüyor...`, "", false);
       }
     } else if (coachMode) {
@@ -4940,11 +5169,14 @@ const ChessAcademyApp = (() => {
     if (saved && typeof saved === "object") completed = saved;
   } catch (e) {}
 
+  let mode = "academy"; // "academy" | "mistakes"
   let activeCat = "all";
   let currentLessonIdx = 0;
+  let currentMistakeId = "";
   let stepIdx = 0;
   let lessonDone = false;
   let waitingReply = false;
+  let scanningLive = false;
   let game = new MiniChess.Game();
 
   const boardUI = createInteractiveBoard({
@@ -4953,7 +5185,7 @@ const ChessAcademyApp = (() => {
     fx: "learnBoardFx",
     promoOverlay: "learnPromoOverlay",
     promoGrid: "learnPromoGrid"
-  }, handleLessonMove);
+  }, handleBoardMove);
 
   function saveProgress() {
     try { localStorage.setItem("chess_academy_done", JSON.stringify(completed)); } catch (e) {}
@@ -4964,6 +5196,24 @@ const ChessAcademyApp = (() => {
     const pct = Math.round((doneCnt / LESSONS.length) * 100);
     document.getElementById("learnProgText").textContent = `${doneCnt} / ${LESSONS.length} Tamamlandı`;
     document.getElementById("learnProgFill").style.width = `${pct}%`;
+  }
+
+  function updateMistakesBadge() {
+    const unsolved = MistakesBank.getUnsolvedCount();
+    const solved = MistakesBank.getSolvedCount();
+    const badge = document.getElementById("mistakesCountBadge");
+    if (badge) {
+      badge.textContent = String(unsolved);
+      badge.classList.toggle("has", unsolved > 0);
+    }
+    const stats = document.getElementById("mistakesStatsText");
+    if (stats) {
+      stats.textContent = `${unsolved} Bekleyen • ${solved} Çözülen`;
+    }
+    const clrBtn = document.getElementById("clearSolvedMistakesBtn");
+    if (clrBtn) {
+      clrBtn.disabled = solved === 0;
+    }
   }
 
   function renderLessonList() {
@@ -4995,6 +5245,57 @@ const ChessAcademyApp = (() => {
     });
   }
 
+  function renderMistakesList() {
+    updateMistakesBadge();
+    const listEl = document.getElementById("mistakesList");
+    const emptyEl = document.getElementById("mistakesEmptyBox");
+    if (!listEl || !emptyEl) return;
+
+    const all = MistakesBank.getAll();
+    if (all.length === 0) {
+      emptyEl.style.display = "flex";
+      listEl.style.display = "none";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+    listEl.style.display = "grid";
+    listEl.innerHTML = "";
+
+    all.forEach((m) => {
+      const btn = document.createElement("div");
+      btn.className = "lesson-item" + (m.id === currentMistakeId ? " active" : "") + (m.solved ? " done" : "");
+      btn.setAttribute("role", "button");
+      btn.tabIndex = 0;
+      const dropTxt = (m.dropCp / 100).toFixed(1);
+      btn.innerHTML = `
+        <div class="lesson-item-top">
+          <span>${m.moveNum}. hamle <span class="mistake-drop">-${dropTxt}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:4px">
+            <span class="lesson-badge ${m.solved ? "done" : ""}">${m.solved ? "✓ Çözüldü" : "⏳ Bekliyor"}</span>
+            <button type="button" class="mistake-del" title="Bu hatayı sil">✕</button>
+          </span>
+        </div>
+        <div class="lesson-item-title">Hata: ${m.badMoveSan}? • ${m.source}</div>
+      `;
+      btn.addEventListener("click", (ev) => {
+        if (ev.target.closest(".mistake-del")) {
+          ev.stopPropagation();
+          MistakesBank.remove(m.id);
+          if (currentMistakeId === m.id) currentMistakeId = "";
+          if (mode === "mistakes") {
+            const rem = MistakesBank.getAll();
+            if (rem.length > 0) loadMistake(rem[0].id);
+            else showEmptyMistakeBoard();
+          }
+          return;
+        }
+        loadMistake(m.id);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
   function setLessonCoach(text, tone = "") {
     const box = document.getElementById("learnCoachBox");
     const txt = document.getElementById("learnCoachText");
@@ -5002,10 +5303,38 @@ const ChessAcademyApp = (() => {
     if (txt) txt.textContent = text;
   }
 
+  function setPrincipleHtml(htmlStr) {
+    const pBox = document.getElementById("learnPrincipleBox");
+    if (!pBox) return;
+    if (htmlStr) {
+      pBox.innerHTML = htmlStr;
+      pBox.style.display = "block";
+    } else {
+      pBox.style.display = "none";
+    }
+  }
+
   function updateStepBadge() {
-    const l = LESSONS[currentLessonIdx];
     const badge = document.getElementById("learnStepBadge");
-    if (!badge || !l) return;
+    if (!badge) return;
+    if (mode === "mistakes") {
+      const all = MistakesBank.getAll();
+      const m = all.find(x => x.id === currentMistakeId);
+      if (!m) {
+        badge.textContent = "Boş";
+        badge.className = "ctrl-badge off";
+      } else if (lessonDone || m.solved) {
+        badge.textContent = "✓ Çözüldü";
+        badge.className = "ctrl-badge";
+      } else {
+        badge.textContent = "⏳ Bekliyor";
+        badge.className = "ctrl-badge off";
+      }
+      return;
+    }
+
+    const l = LESSONS[currentLessonIdx];
+    if (!l) return;
     if (lessonDone) {
       badge.textContent = "✓ Tamamlandı";
       badge.className = "ctrl-badge";
@@ -5013,6 +5342,52 @@ const ChessAcademyApp = (() => {
       badge.textContent = `Adım ${Math.min(stepIdx + 1, l.steps.length)}/${l.steps.length}`;
       badge.className = "ctrl-badge off";
     }
+  }
+
+  function showEmptyMistakeBoard() {
+    currentMistakeId = "";
+    lessonDone = true;
+    waitingReply = false;
+    game = new MiniChess.Game();
+    document.getElementById("learnLessonTitle").textContent = "🔁 Hatalarımdan Çalış";
+    setLessonCoach("Henüz çözülecek kayıtlı hata bulunmuyor. Botla bir maç oyna veya yukarıdaki 'Canlı Maçı Tara' butonunu kullan!", "");
+    setPrincipleHtml("<b>💡 Nasıl Çalışır?</b> <b>Botla Oyna</b> sekmesinde ~1.8 puandan fazla kaybettiren bir hata yaptığında o pozisyon otomatik kaydedilir ve burada tekrar çözmen için karşına çıkar.");
+    updateStepBadge();
+    boardUI.setHint("", "");
+    boardUI.clearSelection();
+    boardUI.setOrientation("w");
+    boardUI.setEnabled(false);
+    boardUI.render(game, null);
+    renderMistakesList();
+  }
+
+  function loadMistake(id) {
+    const all = MistakesBank.getAll();
+    const m = all.find(x => x.id === id) || all[0];
+    if (!m) {
+      showEmptyMistakeBoard();
+      return;
+    }
+    currentMistakeId = m.id;
+    lessonDone = false;
+    waitingReply = false;
+    game = new MiniChess.Game(m.fen);
+
+    const dropTxt = (m.dropCp / 100).toFixed(1);
+    document.getElementById("learnLessonTitle").textContent = `🔁 Hata Tekrarı • ${m.moveNum}. Hamle (-${dropTxt} puan)`;
+    setLessonCoach(
+      `Bu konumda ${m.badMoveSan} oynayarak büyük avantaj kaybettin. Şimdi tahtada bu hatayı telafi eden en güçlü hamleyi bul!`,
+      ""
+    );
+    setPrincipleHtml(`<b>❌ Eski hamlen:</b> ${m.badMoveSan}? • <b>Kaynak:</b> ${m.source} • <b>Sıra:</b> ${m.color === "w" ? "Beyaz" : "Siyah"}`);
+    updateStepBadge();
+
+    boardUI.setHint("", "");
+    boardUI.clearSelection();
+    boardUI.setOrientation(m.color);
+    boardUI.setEnabled(true);
+    boardUI.render(game, null);
+    renderMistakesList();
   }
 
   function loadLesson(idx) {
@@ -5025,15 +5400,7 @@ const ChessAcademyApp = (() => {
 
     document.getElementById("learnLessonTitle").textContent = `${l.catLabel} (${l.level}): ${l.title}`;
     setLessonCoach(l.intro, "");
-    const pBox = document.getElementById("learnPrincipleBox");
-    if (pBox) {
-      if (l.principle) {
-        pBox.innerHTML = `<b>📚 Altın Prensip:</b> ${l.principle}`;
-        pBox.style.display = "block";
-      } else {
-        pBox.style.display = "none";
-      }
-    }
+    setPrincipleHtml(l.principle ? `<b>📚 Altın Prensip:</b> ${l.principle}` : "");
     updateStepBadge();
 
     boardUI.setHint("", "");
@@ -5042,6 +5409,77 @@ const ChessAcademyApp = (() => {
     boardUI.setEnabled(true);
     boardUI.render(game, null);
     renderLessonList();
+  }
+
+  function handleMistakeMove(moveObj) {
+    if (lessonDone || waitingReply) return;
+    const all = MistakesBank.getAll();
+    const m = all.find(x => x.id === currentMistakeId);
+    if (!m) return;
+
+    // 1) Aynı eski hatayı tekrar yaptıysa anında uyar
+    if (moveObj.uci === m.badMoveUci) {
+      boardUI.flashWrong(moveObj.uci.slice(2, 4));
+      SoundFX.playWoodTap(0.5);
+      setLessonCoach(
+        `⚠️ Yine eski hatanı (${m.badMoveSan}) oynadın! Bu hamle ~${(m.dropCp / 100).toFixed(1)} puan kaybettiriyor. Başka bir yol dene veya 💡 İpucu'na dokun.`,
+        "err"
+      );
+      return;
+    }
+
+    // 2) Motorun en iyi hamlesiyle birebir eşleştiyse anında başarı!
+    if (moveObj.uci === m.bestMoveUci) {
+      const rec = game.makeMove(moveObj);
+      boardUI.setHint("", "");
+      boardUI.render(game, rec);
+      if (rec) SoundFX.playForMove(rec, false);
+      lessonDone = true;
+      MistakesBank.markSolved(m.id);
+      updateStepBadge();
+      boardUI.setEnabled(false);
+      setLessonCoach(`🎉 Harika! ${rec ? rec.san : m.bestMoveSan} bu konumdaki en güçlü hamleydi. Hatayı başarıyla düzelttin!`, "good");
+      SoundFX.playGameOver("win", "checkmate");
+      renderMistakesList();
+      return;
+    }
+
+    // 3) Alternatif güçlü bir hamle mi? (en iyi hamleden en fazla 0.65 puan gerideyse kabul et!)
+    const sign = m.color === "w" ? 1 : -1;
+    const gBest = game.clone();
+    const bestApplied = gBest.makeMove(m.bestMoveUci);
+    const bestEval = bestApplied ? ChessAI.searchBest(gBest, "medium", 100).cpWhite * sign : 0;
+
+    const gAlt = game.clone();
+    const altRec = gAlt.makeMove(moveObj.uci);
+    if (!altRec) return;
+    const altEval = ChessAI.searchBest(gAlt, "medium", 100).cpWhite * sign;
+    const diff = bestEval - altEval;
+
+    if (diff <= 65) {
+      const rec = game.makeMove(moveObj);
+      boardUI.setHint("", "");
+      boardUI.render(game, rec);
+      if (rec) SoundFX.playForMove(rec, false);
+      lessonDone = true;
+      MistakesBank.markSolved(m.id);
+      updateStepBadge();
+      boardUI.setEnabled(false);
+      setLessonCoach(
+        `🎉 Süper! ${rec ? rec.san : moveObj.uci} de çok sağlam bir hamle (motorun 1. önerisi ${m.bestMoveSan} idi). Hatayı başarıyla düzelttin!`,
+        "good"
+      );
+      SoundFX.playGameOver("win", "checkmate");
+      renderMistakesList();
+      return;
+    }
+
+    boardUI.flashWrong(moveObj.uci.slice(2, 4));
+    SoundFX.playWoodTap(0.5);
+    setLessonCoach(
+      `Tam olarak o değil! ${altRec.san} hamlesi en iyi seçeneğe göre hâlâ ~${(Math.max(70, diff) / 100).toFixed(1)} puan zayıf kalıyor. Tekrar dene veya 💡 İpucu kullan.`,
+      "err"
+    );
   }
 
   function handleLessonMove(moveObj) {
@@ -5095,7 +5533,96 @@ const ChessAcademyApp = (() => {
     }
   }
 
+  function handleBoardMove(moveObj) {
+    if (mode === "mistakes") handleMistakeMove(moveObj);
+    else handleLessonMove(moveObj);
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode === "mistakes" ? "mistakes" : "academy";
+    const btnA = document.getElementById("learnModeAcademyBtn");
+    const btnM = document.getElementById("learnModeMistakesBtn");
+    const cardA = document.getElementById("learnAcademyCard");
+    const cardM = document.getElementById("learnMistakesCard");
+    if (btnA) btnA.classList.toggle("active", mode === "academy");
+    if (btnM) btnM.classList.toggle("active", mode === "mistakes");
+    if (cardA) cardA.style.display = mode === "academy" ? "flex" : "none";
+    if (cardM) cardM.style.display = mode === "mistakes" ? "flex" : "none";
+
+    if (mode === "mistakes") {
+      const all = MistakesBank.getAll();
+      const firstUnsolved = all.find(x => !x.solved);
+      if (firstUnsolved) loadMistake(firstUnsolved.id);
+      else if (all.length > 0) loadMistake(all[0].id);
+      else showEmptyMistakeBoard();
+    } else {
+      loadLesson(currentLessonIdx);
+    }
+  }
+
   function init() {
+    const btnA = document.getElementById("learnModeAcademyBtn");
+    const btnM = document.getElementById("learnModeMistakesBtn");
+    if (btnA) btnA.addEventListener("click", () => setMode("academy"));
+    if (btnM) btnM.addEventListener("click", () => setMode("mistakes"));
+
+    const goPlayBtn = document.getElementById("goPlayFromMistakesBtn");
+    if (goPlayBtn) {
+      goPlayBtn.addEventListener("click", () => {
+        if (typeof window.switchAppTab === "function") window.switchAppTab("playView");
+      });
+    }
+
+    const scanBtn = document.getElementById("scanLiveMistakesBtn");
+    if (scanBtn) {
+      scanBtn.addEventListener("click", () => {
+        if (scanningLive) return;
+        scanningLive = true;
+        scanBtn.disabled = true;
+        scanBtn.textContent = "⏳ Taranıyor...";
+        MistakesBank.scanLiveGameAsync(
+          (done, total) => {
+            scanBtn.textContent = `⏳ Taranıyor (${done}/${total})`;
+          },
+          (res) => {
+            scanningLive = false;
+            scanBtn.disabled = false;
+            scanBtn.textContent = "📡 Canlı Maçı Tara";
+            if (!res.ok) {
+              showAppToast(res.msg || "Canlı maç taranamadı.", "err");
+              return;
+            }
+            if (res.added > 0) {
+              showAppToast(`✓ Canlı maçtan ${res.added} büyük hata bulundu ve eklendi!`, "ok");
+              const all = MistakesBank.getAll();
+              if (mode === "mistakes" && all.length > 0) loadMistake(all[0].id);
+            } else {
+              showAppToast("✓ Son canlı maçta büyük bir hata tespit edilmedi!", "ok");
+            }
+          }
+        );
+      });
+    }
+
+    const clrBtn = document.getElementById("clearSolvedMistakesBtn");
+    if (clrBtn) {
+      clrBtn.addEventListener("click", () => {
+        const removed = MistakesBank.clearSolved();
+        if (removed > 0) {
+          showAppToast(`🧹 ${removed} çözülmüş hata temizlendi.`);
+          const all = MistakesBank.getAll();
+          if (mode === "mistakes") {
+            if (!all.find(x => x.id === currentMistakeId)) {
+              if (all.length > 0) loadMistake(all[0].id);
+              else showEmptyMistakeBoard();
+            } else {
+              renderMistakesList();
+            }
+          }
+        }
+      });
+    }
+
     const catsEl = document.getElementById("learnCats");
     if (catsEl) {
       catsEl.addEventListener("click", (ev) => {
@@ -5111,6 +5638,16 @@ const ChessAcademyApp = (() => {
 
     document.getElementById("learnHintBtn").addEventListener("click", () => {
       if (lessonDone || waitingReply) return;
+      if (mode === "mistakes") {
+        const m = MistakesBank.getAll().find(x => x.id === currentMistakeId);
+        if (!m) return;
+        const fSq = m.bestMoveUci.slice(0, 2);
+        const tSq = m.bestMoveUci.slice(2, 4);
+        const pName = MiniChess.PIECE_TR[(m.bestPiece || "").toLowerCase()] || "taş";
+        boardUI.setHint(fSq, tSq);
+        setLessonCoach(`💡 İpucu: ${fSq} karesindeki ${pName} taşını ${tSq} karesine oyna (${m.bestMoveSan}).`, "warn");
+        return;
+      }
       const l = LESSONS[currentLessonIdx];
       const step = l && l.steps[stepIdx];
       if (!step) return;
@@ -5119,21 +5656,45 @@ const ChessAcademyApp = (() => {
       setLessonCoach("💡 " + step.hint, "warn");
     });
 
-    document.getElementById("learnRetryBtn").addEventListener("click", () => loadLesson(currentLessonIdx));
-    document.getElementById("learnPrevBtn").addEventListener("click", () => {
-      loadLesson((currentLessonIdx - 1 + LESSONS.length) % LESSONS.length);
+    document.getElementById("learnRetryBtn").addEventListener("click", () => {
+      if (mode === "mistakes") loadMistake(currentMistakeId);
+      else loadLesson(currentLessonIdx);
     });
+
+    document.getElementById("learnPrevBtn").addEventListener("click", () => {
+      if (mode === "mistakes") {
+        const all = MistakesBank.getAll();
+        if (!all.length) return;
+        const idx = Math.max(0, all.findIndex(x => x.id === currentMistakeId));
+        loadMistake(all[(idx - 1 + all.length) % all.length].id);
+      } else {
+        loadLesson((currentLessonIdx - 1 + LESSONS.length) % LESSONS.length);
+      }
+    });
+
     document.getElementById("learnNextBtn").addEventListener("click", () => {
-      loadLesson((currentLessonIdx + 1) % LESSONS.length);
+      if (mode === "mistakes") {
+        const all = MistakesBank.getAll();
+        if (!all.length) return;
+        const idx = Math.max(0, all.findIndex(x => x.id === currentMistakeId));
+        loadMistake(all[(idx + 1) % all.length].id);
+      } else {
+        loadLesson((currentLessonIdx + 1) % LESSONS.length);
+      }
+    });
+
+    MistakesBank.subscribe(() => {
+      updateMistakesBadge();
+      if (mode === "mistakes") renderMistakesList();
     });
 
     updateProgressUI();
-    // İlk tamamlanmamış dersi aç
+    updateMistakesBadge();
     const firstUnfinished = LESSONS.findIndex(l => !completed[l.id]);
     loadLesson(firstUnfinished >= 0 ? firstUnfinished : 0);
   }
 
-  return { init };
+  return { init, refreshMistakes: () => { updateMistakesBadge(); if (mode === "mistakes") renderMistakesList(); } };
 })();
 
 // ===================== ANA SEKME YÖNETİMİ (CANLI / BOTLA OYNA / DERSLER) =====================
@@ -5157,11 +5718,17 @@ function initAppNavigation() {
     if (targetView === "playView" && !playInited) {
       playInited = true;
       PlayBotApp.init();
-    } else if (targetView === "learnView" && !learnInited) {
-      learnInited = true;
-      ChessAcademyApp.init();
+    } else if (targetView === "learnView") {
+      if (!learnInited) {
+        learnInited = true;
+        ChessAcademyApp.init();
+      } else if (typeof ChessAcademyApp.refreshMistakes === "function") {
+        ChessAcademyApp.refreshMistakes();
+      }
     }
   }
+
+  window.switchAppTab = switchTab;
 
   for (const t of tabs) {
     const b = document.getElementById(t.btn);
