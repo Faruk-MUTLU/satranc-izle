@@ -8,5 +8,21 @@
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797441026
+  "updated_at": 1797441241,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797441241,
+    "game_idx": 1,
+    "max_games": 2,
+    "outcome": "Kazandın",
+    "reason": "Şah mat",
+    "reason_code": "checkmate",
+    "tone": "win",
+    "opp_name": "smael1",
+    "opp_rating": "1500?",
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "site": "Lichess.org"
+  }
 }
