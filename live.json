@@ -1,15 +1,13 @@
 {
-  "online": true,
-  "url": "https://d0f12be0aeed6e.app.lhr.life",
+  "online": false,
+  "url": "",
   "backup_url": "",
-  "urls": [
-    "https://d0f12be0aeed6e.app.lhr.life"
-  ],
+  "urls": [],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797446050,
+  "updated_at": 1797446061,
   "last_result": {
     "id": 3,
     "finished_at": 1797446032,
