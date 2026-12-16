@@ -9,5 +9,21 @@
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797444209
+  "updated_at": 1797444630,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797444630,
+    "game_idx": 1,
+    "max_games": 3,
+    "outcome": "Kaybettin",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "loss",
+    "opp_name": "shubhamsomanimp",
+    "opp_rating": "1808",
+    "wins": 0,
+    "draws": 0,
+    "losses": 1,
+    "site": "Chess.com"
+  }
 }
