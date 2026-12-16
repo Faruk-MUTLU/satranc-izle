@@ -1,27 +1,27 @@
 {
   "online": true,
-  "url": "https://e7bff74ef6a160.app.lhr.life",
+  "url": "https://d0f12be0aeed6e.app.lhr.life",
   "backup_url": "",
   "urls": [
-    "https://e7bff74ef6a160.app.lhr.life"
+    "https://d0f12be0aeed6e.app.lhr.life"
   ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797445666,
+  "updated_at": 1797446049,
   "last_result": {
-    "id": 2,
-    "finished_at": 1797445666,
-    "game_idx": 2,
+    "id": 3,
+    "finished_at": 1797446032,
+    "game_idx": 3,
     "max_games": 3,
     "outcome": "Kazandın",
     "reason": "Maç tamamlandı",
     "reason_code": "other",
     "tone": "win",
-    "opp_name": "Ilirmar",
-    "opp_rating": "1892",
-    "wins": 1,
+    "opp_name": "4telman1o",
+    "opp_rating": "1927",
+    "wins": 2,
     "draws": 0,
     "losses": 1,
     "site": "Chess.com"
