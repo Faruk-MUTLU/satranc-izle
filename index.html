@@ -286,11 +286,16 @@
   .vol-label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
   .vol-slider{flex:1;accent-color:var(--accent);height:5px;cursor:pointer}
   .vol-pct{font-size:11px;font-weight:700;color:var(--text);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
-  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#161512;padding:4px;border-radius:9px;border:1px solid var(--border)}
-  .mode-tab{padding:7px 8px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#161512;padding:4px;border-radius:9px;border:1px solid var(--border)}
+  .mode-tab{padding:7px 5px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
   .mode-tab:hover{color:var(--text)}
   .mode-tab.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
   .mode-tab.friendly-tab.active{background:#1d3930;border-color:#3b9470;color:#86efac}
+  .mode-tab.computer-tab.active{background:#1e324a;border-color:#4b84b8;color:#bae6fd}
+  .computer-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(30,50,74,.38);border:1px solid #30557a}
+  .computer-box.show{display:flex}
+  .computer-hint{font-size:11px;line-height:1.4;color:#bae6fd}
+  .pill.computer{background:#1e324a;color:#bae6fd;border-color:#3b6b96;font-weight:700}
   .friendly-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(31,53,48,.35);border:1px solid #2e5948}
   .friendly-box.show{display:flex}
   .friendly-hint{font-size:11px;line-height:1.4;color:#a7d9c2}
@@ -456,8 +461,59 @@
       </div>
 
       <div class="mode-tabs" role="tablist">
-        <button id="tabModeNormal" class="mode-tab active" type="button" role="tab">⚔️ Normal Maç</button>
-        <button id="tabModeFriendly" class="mode-tab friendly-tab" type="button" role="tab">🤝 Dostluk Maçı</button>
+        <button id="tabModeNormal" class="mode-tab active" type="button" role="tab">⚔️ Normal</button>
+        <button id="tabModeFriendly" class="mode-tab friendly-tab" type="button" role="tab">🤝 Dostluk</button>
+        <button id="tabModeComputer" class="mode-tab computer-tab" type="button" role="tab">🤖 Site Botu</button>
+      </div>
+
+      <div id="computerOptionsBox" class="computer-box">
+        <div class="ctrl-grid">
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="computerBotPreset"><span>Chess.com Botu</span></label>
+            <select id="computerBotPreset" class="ctrl-select">
+              <optgroup label="Başlangıç">
+                <option value="Martin">Martin (250)</option>
+                <option value="Elani">Elani (400)</option>
+                <option value="Jimmy">Jimmy (600)</option>
+                <option value="Aron">Aron (700)</option>
+              </optgroup>
+              <optgroup label="Orta Seviye">
+                <option value="Emir">Emir (1000)</option>
+                <option value="Sven">Sven (1100)</option>
+                <option value="Nelson" selected>Nelson (1300)</option>
+                <option value="Antonio">Antonio (1500)</option>
+              </optgroup>
+              <optgroup label="İleri &amp; Usta">
+                <option value="Isabel">Isabel (1600)</option>
+                <option value="Wally">Wally (1800)</option>
+                <option value="Li">Li (2000)</option>
+                <option value="Noam">Noam (2200)</option>
+                <option value="Nora">Nora (2200)</option>
+              </optgroup>
+              <optgroup label="Ünlüler &amp; Motor">
+                <option value="GothamChess">GothamChess</option>
+                <option value="Hikaru">Hikaru (GM)</option>
+                <option value="Komodo">Komodo (Motor)</option>
+              </optgroup>
+              <optgroup label="Diğer">
+                <option value="__custom__">✏️ Özel Bot Adı / Linki...</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="computerBotColor"><span>Rengimiz</span></label>
+            <select id="computerBotColor" class="ctrl-select">
+              <option value="random" selected>🎲 Rastgele</option>
+              <option value="white">⬜ Beyaz</option>
+              <option value="black">⬛ Siyah</option>
+            </select>
+          </div>
+          <div id="computerCustomField" class="ctrl-field full" style="display:none">
+            <label class="ctrl-label" for="computerBotCustom"><span>Bot Adı veya Chess.com Bot Linki</span></label>
+            <input id="computerBotCustom" class="ctrl-input" type="text" placeholder="Örn: Wally veya https://www.chess.com/play/computer/Wally-BOT">
+          </div>
+        </div>
+        <div class="computer-hint">Bot hesabınla Chess.com'daki seçtiğin bilgisayara (Play &gt; Bots) karşı oynar; canlı panelden izleyip doğruluğu anlık değiştirebilirsin.</div>
       </div>
 
       <div id="friendlyOptionsBox" class="friendly-box">
@@ -1846,8 +1902,17 @@ function render(s) {
   document.getElementById("accPill").textContent = `%${s.accuracy_profile}`;
   const modePill = document.getElementById("modePill");
   if (modePill) {
-    const isFr = s.game_mode && s.game_mode !== "normal";
-    modePill.style.display = isFr ? "inline-block" : "none";
+    if (s.game_mode === "vs_computer") {
+      modePill.textContent = "🤖 Bot VS";
+      modePill.className = "pill computer";
+      modePill.style.display = "inline-block";
+    } else if (s.game_mode && s.game_mode !== "normal") {
+      modePill.textContent = "🤝 Dostluk";
+      modePill.className = "pill friendly";
+      modePill.style.display = "inline-block";
+    } else {
+      modePill.style.display = "none";
+    }
   }
 
   const statusEl = document.getElementById("statusText");
@@ -2582,7 +2647,7 @@ function setLaunchRunLink(url, text = "GitHub Actions çalışmasını aç ↗")
   }
 }
 
-let selectedLaunchTab = "normal"; // "normal" | "friendly"
+let selectedLaunchTab = "normal"; // "normal" | "friendly" | "vs_computer"
 
 function updateFriendlyMethodUI() {
   const methodEl = document.getElementById("friendlyMethod");
@@ -2607,19 +2672,45 @@ function updateFriendlyMethodUI() {
   }
 }
 
+function updateComputerBotUI() {
+  const presetEl = document.getElementById("computerBotPreset");
+  const customField = document.getElementById("computerCustomField");
+  if (!presetEl || !customField) return;
+  customField.style.display = (presetEl.value === "__custom__") ? "flex" : "none";
+}
+
+function getLaunchBtnLabel() {
+  if (selectedLaunchTab === "friendly") return "🤝 Dostluk Maçını Başlat";
+  if (selectedLaunchTab === "vs_computer") return "🤖 Chess.com Botuyla Başlat";
+  return "🚀 Normal Maç Başlat";
+}
+
 function setLaunchTab(tabName) {
-  selectedLaunchTab = (tabName === "friendly") ? "friendly" : "normal";
+  if (tabName === "friendly") selectedLaunchTab = "friendly";
+  else if (tabName === "vs_computer") selectedLaunchTab = "vs_computer";
+  else selectedLaunchTab = "normal";
+
   const tabN = document.getElementById("tabModeNormal");
   const tabF = document.getElementById("tabModeFriendly");
+  const tabC = document.getElementById("tabModeComputer");
   const fBox = document.getElementById("friendlyOptionsBox");
+  const cBox = document.getElementById("computerOptionsBox");
+  const siteEl = document.getElementById("launchSite");
   const btn = document.getElementById("ctrlLaunchBtn");
+
   if (tabN) tabN.classList.toggle("active", selectedLaunchTab === "normal");
   if (tabF) tabF.classList.toggle("active", selectedLaunchTab === "friendly");
+  if (tabC) tabC.classList.toggle("active", selectedLaunchTab === "vs_computer");
   if (fBox) fBox.classList.toggle("show", selectedLaunchTab === "friendly");
+  if (cBox) cBox.classList.toggle("show", selectedLaunchTab === "vs_computer");
+  if (selectedLaunchTab === "vs_computer" && siteEl) {
+    siteEl.value = "chess.com";
+  }
   if (btn && !btn.disabled) {
-    btn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
+    btn.textContent = getLaunchBtnLabel();
   }
   updateFriendlyMethodUI();
+  updateComputerBotUI();
 }
 
 function loadLaunchPrefs() {
@@ -2636,9 +2727,13 @@ function loadLaunchPrefs() {
     if (p.fMethod && document.getElementById("friendlyMethod")) document.getElementById("friendlyMethod").value = p.fMethod;
     if (p.fRated && document.getElementById("friendlyRated")) document.getElementById("friendlyRated").value = p.fRated;
     if (p.fTarget && document.getElementById("friendlyTarget")) document.getElementById("friendlyTarget").value = p.fTarget;
+    if (p.cPreset && document.getElementById("computerBotPreset")) document.getElementById("computerBotPreset").value = p.cPreset;
+    if (p.cCustom && document.getElementById("computerBotCustom")) document.getElementById("computerBotCustom").value = p.cCustom;
+    if (p.cColor && document.getElementById("computerBotColor")) document.getElementById("computerBotColor").value = p.cColor;
     if (p.tab) setLaunchTab(p.tab);
   } catch (e) {}
   updateFriendlyMethodUI();
+  updateComputerBotUI();
 }
 
 function saveLaunchPrefs(p) {
@@ -2929,9 +3024,14 @@ async function launchBotFromVault() {
   }
 
   const isFriendly = (selectedLaunchTab === "friendly");
+  const isComputer = (selectedLaunchTab === "vs_computer");
   const fMethod = document.getElementById("friendlyMethod") ? document.getElementById("friendlyMethod").value : "friend_accept";
   const fRated = document.getElementById("friendlyRated") ? document.getElementById("friendlyRated").value : "casual";
   const fTarget = document.getElementById("friendlyTarget") ? document.getElementById("friendlyTarget").value.trim() : "";
+  const cPreset = document.getElementById("computerBotPreset") ? document.getElementById("computerBotPreset").value : "Nelson";
+  const cCustom = document.getElementById("computerBotCustom") ? document.getElementById("computerBotCustom").value.trim() : "";
+  const cColor = document.getElementById("computerBotColor") ? document.getElementById("computerBotColor").value : "random";
+  let cTarget = (cPreset === "__custom__") ? cCustom : cPreset;
 
   if (isFriendly) {
     if (fMethod === "friend_link") {
@@ -2949,6 +3049,13 @@ async function launchBotFromVault() {
       }
     } else if (fMethod === "friend_challenge" && !fTarget) {
       setCtrlMsg("Lütfen meydan okunacak arkadaşın kullanıcı adını girin.", "err");
+      return;
+    }
+  } else if (isComputer) {
+    site = "chess.com";
+    document.getElementById("launchSite").value = "chess.com";
+    if (!cTarget) {
+      setCtrlMsg("Lütfen karşılaşmak istediğiniz Chess.com bot adını veya linkini yazın.", "err");
       return;
     }
   }
@@ -2975,13 +3082,14 @@ async function launchBotFromVault() {
     }
 
     // 2) workflow_dispatch tetikle
-    if (launchBtn) launchBtn.textContent = isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...";
+    if (launchBtn) launchBtn.textContent = isComputer ? "🤖 Başlatılıyor..." : (isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...");
     setCtrlMsg("GitHub Actions başlatma isteği gönderiliyor...");
     saveLaunchPrefs({
       tab: selectedLaunchTab,
       site, tc, acc, games: gamesNum, minT, maxT,
       fMethod, fRated,
-      fTarget: fMethod === "friend_link" ? "" : fTarget
+      fTarget: fMethod === "friend_link" ? "" : fTarget,
+      cPreset, cCustom, cColor
     });
 
     const inputsPayload = {
@@ -2996,6 +3104,10 @@ async function launchBotFromVault() {
       inputsPayload.game_mode = fMethod || "friend_accept";
       if (fTarget) inputsPayload.friend_target = fTarget;
       if (fRated && fRated !== "casual") inputsPayload.friendly_rated = fRated;
+    } else if (isComputer) {
+      inputsPayload.game_mode = "vs_computer";
+      inputsPayload.friend_target = cTarget;
+      if (cColor && cColor !== "random") inputsPayload.bot_color = cColor;
     }
 
     const wf = encodeURIComponent(unlockedVault.workflow || "run-bot.yml");
@@ -3021,12 +3133,18 @@ async function launchBotFromVault() {
       lastLaunchRunCheck = 0;
       setLaunchRunLink(`https://github.com/${unlockedVault.repo}/actions`, "GitHub Actions sekmesini aç ↗");
       setCtrlMsg(
-        isFriendly
-          ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
-          : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)...",
+        isComputer
+          ? `✓ Chess.com bot maçı (${cTarget}) başlatıldı! ~25–45 sn içinde bağlanacak...`
+          : (isFriendly
+            ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
+            : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)..."),
         "ok"
       );
-      setOfflineStatus(isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn");
+      setOfflineStatus(
+        isComputer
+          ? `🤖 ${cTarget} botuna karşı başlatılıyor... ~30 sn`
+          : (isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn")
+      );
       updateControlLockUI();
       if (pollTimer) clearTimeout(pollTimer);
       schedulePoll(4000);
@@ -3045,8 +3163,8 @@ async function launchBotFromVault() {
 
     if (res.status === 422) {
       const targetTag = `${unlockedVault.repo}/${unlockedVault.workflow}@${unlockedVault.ref}`;
-      if (errMsg && errMsg.toLowerCase().includes("unexpected inputs")) {
-        setCtrlMsg(`Hedef workflow (${targetTag}) yeni dostluk alanlarını tanımıyor: ${errMsg}`, "err");
+      if (errMsg && (errMsg.toLowerCase().includes("unexpected inputs") || errMsg.toLowerCase().includes("not in the list"))) {
+        setCtrlMsg(`Hedef workflow (${targetTag}) güncel değil — run-bot.yml dosyasını güncelleyin: ${errMsg}`, "err");
       } else {
         setCtrlMsg(`GitHub 422 Hatası (${targetTag}): ${errMsg || "Geçersiz parametre"}`, "err");
       }
@@ -3064,7 +3182,7 @@ async function launchBotFromVault() {
   } finally {
     if (launchBtn) {
       launchBtn.disabled = false;
-      launchBtn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
+      launchBtn.textContent = getLaunchBtnLabel();
     }
   }
 }
@@ -3113,8 +3231,13 @@ function initControlMenu() {
 
   const tabN = document.getElementById("tabModeNormal");
   const tabF = document.getElementById("tabModeFriendly");
+  const tabC = document.getElementById("tabModeComputer");
   if (tabN) tabN.addEventListener("click", () => setLaunchTab("normal"));
   if (tabF) tabF.addEventListener("click", () => setLaunchTab("friendly"));
+  if (tabC) tabC.addEventListener("click", () => setLaunchTab("vs_computer"));
+
+  const cPresetEl = document.getElementById("computerBotPreset");
+  if (cPresetEl) cPresetEl.addEventListener("change", updateComputerBotUI);
 
   const fMethodEl = document.getElementById("friendlyMethod");
   if (fMethodEl) fMethodEl.addEventListener("change", updateFriendlyMethodUI);
