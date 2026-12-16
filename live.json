@@ -1,12 +1,10 @@
 {
-  "online": true,
-  "url": "https://cb9500f9be9c67.app.lhr.life",
+  "online": false,
+  "url": "",
   "backup_url": "",
-  "urls": [
-    "https://cb9500f9be9c67.app.lhr.life"
-  ],
+  "urls": [],
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797439515
+  "updated_at": 1797439616
 }
