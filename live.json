@@ -1,10 +1,13 @@
 {
-  "online": false,
-  "url": "",
-  "backup_url": "",
-  "urls": [],
+  "online": true,
+  "url": "https://alien-roommates-benefit-rugby.trycloudflare.com",
+  "backup_url": "https://a9bc0036c57ae0.app.lhr.life",
+  "urls": [
+    "https://alien-roommates-benefit-rugby.trycloudflare.com",
+    "https://a9bc0036c57ae0.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797361398
+  "updated_at": 1797399334
 }
