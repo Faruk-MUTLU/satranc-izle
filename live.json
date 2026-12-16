@@ -8,5 +8,21 @@
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797439930
+  "updated_at": 1797440106,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797440106,
+    "game_idx": 1,
+    "max_games": 2,
+    "outcome": "Kazandın",
+    "reason": "Siyah oyundan çekildi • Zafer Beyazın",
+    "reason_code": "other",
+    "tone": "win",
+    "opp_name": "TafikLarpChess",
+    "opp_rating": "1631?",
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "site": "Lichess.org"
+  }
 }
