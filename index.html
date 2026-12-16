@@ -286,63 +286,22 @@
   .vol-label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
   .vol-slider{flex:1;accent-color:var(--accent);height:5px;cursor:pointer}
   .vol-pct{font-size:11px;font-weight:700;color:var(--text);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
-  .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#161512;padding:4px;border-radius:9px;border:1px solid var(--border)}
-  .mode-tab{padding:7px 5px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#161512;padding:4px;border-radius:9px;border:1px solid var(--border)}
+  .mode-tab{padding:7px 8px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
   .mode-tab:hover{color:var(--text)}
   .mode-tab.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
   .mode-tab.friendly-tab.active{background:#1d3930;border-color:#3b9470;color:#86efac}
-  .mode-tab.computer-tab.active{background:#1e324a;border-color:#4b84b8;color:#bae6fd}
-  .computer-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(30,50,74,.38);border:1px solid #30557a}
-  .computer-box.show{display:flex}
-  .computer-hint{font-size:11px;line-height:1.4;color:#bae6fd}
-  .pill.computer{background:#1e324a;color:#bae6fd;border-color:#3b6b96;font-weight:700}
   .friendly-box{display:none;flex-direction:column;gap:8px;padding:9px 10px;border-radius:8px;background:rgba(31,53,48,.35);border:1px solid #2e5948}
   .friendly-box.show{display:flex}
   .friendly-hint{font-size:11px;line-height:1.4;color:#a7d9c2}
 
   /* ===== ANA SEKME ÇUBUĞU (CANLI / BOTLA OYNA / DERSLER) ===== */
-  .app-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
-  .app-nav-btn{padding:8px 4px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+  .app-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
+  .app-nav-btn{padding:8px 6px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
   .app-nav-btn:hover{color:var(--text);background:#282622}
   .app-nav-btn.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
   .app-nav-btn.play-nav.active{background:#1f3447;border-color:#4b84b8;color:#bae6fd}
   .app-nav-btn.learn-nav.active{background:#382c17;border-color:#b88a32;color:#fde68a}
-  .app-nav-btn.gallery-nav.active{background:#3a2b17;border-color:#d4a030;color:#fef08a}
-  .nav-count-pill{font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:#81b64c;color:#111;display:none;font-variant-numeric:tabular-nums}
-  .nav-count-pill.show{display:inline-block}
-
-  /* ===== ZAFER GALERİSİ & LIGHTBOX ===== */
-  .gallery-head-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .gallery-head-left{display:flex;flex-direction:column;gap:2px}
-  .gallery-title{font-size:13px;font-weight:800;color:#fef08a}
-  .gallery-sub{font-size:11px;color:var(--muted)}
-  .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  @media (max-width:400px){.gallery-grid{grid-template-columns:1fr}}
-  .gallery-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s,transform .12s;text-align:left;padding:0;color:var(--text)}
-  .gallery-card:hover{border-color:#81b64c;transform:translateY(-1px)}
-  .gallery-card:active{transform:scale(0.98)}
-  .gallery-thumb-wrap{position:relative;width:100%;aspect-ratio:16/10;background:#141310;overflow:hidden}
-  .gallery-thumb{width:100%;height:100%;object-fit:cover;display:block}
-  .gallery-bot-tag{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:6px;background:rgba(15,14,12,.84);border:1px solid rgba(163,230,53,.45);color:#bef264;font-size:11px;font-weight:800;backdrop-filter:blur(2px)}
-  .gallery-score-tag{position:absolute;right:6px;top:6px;padding:2px 6px;border-radius:5px;background:rgba(22,101,52,.88);color:#dcfce7;font-size:10px;font-weight:800}
-  .gallery-meta{padding:7px 9px;display:flex;flex-direction:column;gap:3px}
-  .gallery-reason{font-size:11.5px;font-weight:700;color:#eae7df;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .gallery-date{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
-  .gallery-empty{background:var(--card);border:1px dashed #45423a;border-radius:10px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;line-height:1.5;color:var(--muted)}
-  .result-actions-col{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:4px}
-  .result-btn.ss-btn{background:linear-gradient(135deg,#4d7c0f,#65a30d);border-color:#84cc16;color:#fff;display:none}
-  .result-btn.ss-btn.show{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-
-  /* Tam Ekran Lightbox */
-  .ss-lightbox{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(10,10,8,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .ss-lightbox.show{display:flex}
-  .ss-lb-panel{width:min(96vw,680px);max-height:92vh;background:var(--card);border:1.5px solid #4a473f;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 22px 54px rgba(0,0,0,.78);animation:cardPopIn 240ms ease-out}
-  .ss-lb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);background:#1b1a17}
-  .ss-lb-title{font-size:13px;font-weight:800;color:#bef264;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ss-lb-img-wrap{background:#0f0e0c;display:flex;align-items:center;justify-content:center;max-height:66vh;overflow:hidden;position:relative}
-  .ss-lb-img{max-width:100%;max-height:66vh;object-fit:contain;display:block}
-  .ss-lb-info{padding:9px 12px;font-size:12px;color:#d6d3cb;display:flex;flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--border);background:#1b1a17}
-  .ss-lb-actions{padding:9px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:var(--card);border-top:1px solid var(--border)}
   .view-section{display:none;flex-direction:column;gap:9px}
   .view-section.active{display:flex}
 
@@ -449,10 +408,9 @@
   </div>
 
   <div class="app-nav" role="tablist">
-    <button id="navLiveBtn" class="app-nav-btn active" type="button" role="tab">📡 Canlı</button>
-    <button id="navPlayBtn" class="app-nav-btn play-nav" type="button" role="tab">🤖 Oyna</button>
+    <button id="navLiveBtn" class="app-nav-btn active" type="button" role="tab">📡 Canlı İzle</button>
+    <button id="navPlayBtn" class="app-nav-btn play-nav" type="button" role="tab">🤖 Botla Oyna</button>
     <button id="navLearnBtn" class="app-nav-btn learn-nav" type="button" role="tab">🎓 Dersler</button>
-    <button id="navGalleryBtn" class="app-nav-btn gallery-nav" type="button" role="tab">🏆 Galeri <span id="galleryCountBadge" class="nav-count-pill">0</span></button>
   </div>
 
   <div id="liveView" class="view-section active">
@@ -498,59 +456,8 @@
       </div>
 
       <div class="mode-tabs" role="tablist">
-        <button id="tabModeNormal" class="mode-tab active" type="button" role="tab">⚔️ Normal</button>
-        <button id="tabModeFriendly" class="mode-tab friendly-tab" type="button" role="tab">🤝 Dostluk</button>
-        <button id="tabModeComputer" class="mode-tab computer-tab" type="button" role="tab">🤖 Site Botu</button>
-      </div>
-
-      <div id="computerOptionsBox" class="computer-box">
-        <div class="ctrl-grid">
-          <div class="ctrl-field">
-            <label class="ctrl-label" for="computerBotPreset"><span>Chess.com Botu</span></label>
-            <select id="computerBotPreset" class="ctrl-select">
-              <optgroup label="Başlangıç">
-                <option value="Martin">Martin (250)</option>
-                <option value="Elani">Elani (400)</option>
-                <option value="Jimmy">Jimmy (600)</option>
-                <option value="Aron">Aron (700)</option>
-              </optgroup>
-              <optgroup label="Orta Seviye">
-                <option value="Emir">Emir (1000)</option>
-                <option value="Sven">Sven (1100)</option>
-                <option value="Nelson" selected>Nelson (1300)</option>
-                <option value="Antonio">Antonio (1500)</option>
-              </optgroup>
-              <optgroup label="İleri &amp; Usta">
-                <option value="Isabel">Isabel (1600)</option>
-                <option value="Wally">Wally (1800)</option>
-                <option value="Li">Li (2000)</option>
-                <option value="Noam">Noam (2200)</option>
-                <option value="Nora">Nora (2200)</option>
-              </optgroup>
-              <optgroup label="Ünlüler &amp; Motor">
-                <option value="GothamChess">GothamChess</option>
-                <option value="Hikaru">Hikaru (GM)</option>
-                <option value="Komodo">Komodo (Motor)</option>
-              </optgroup>
-              <optgroup label="Diğer">
-                <option value="__custom__">✏️ Özel Bot Adı / Linki...</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="ctrl-field">
-            <label class="ctrl-label" for="computerBotColor"><span>Rengimiz</span></label>
-            <select id="computerBotColor" class="ctrl-select">
-              <option value="random" selected>🎲 Rastgele</option>
-              <option value="white">⬜ Beyaz</option>
-              <option value="black">⬛ Siyah</option>
-            </select>
-          </div>
-          <div id="computerCustomField" class="ctrl-field full" style="display:none">
-            <label class="ctrl-label" for="computerBotCustom"><span>Bot Adı veya Chess.com Bot Linki</span></label>
-            <input id="computerBotCustom" class="ctrl-input" type="text" placeholder="Örn: Wally veya https://www.chess.com/play/computer/Wally-BOT">
-          </div>
-        </div>
-        <div class="computer-hint">Bot hesabınla Chess.com'daki seçtiğin bilgisayara (Play &gt; Bots) karşı oynar; canlı panelden izleyip doğruluğu anlık değiştirebilirsin.</div>
+        <button id="tabModeNormal" class="mode-tab active" type="button" role="tab">⚔️ Normal Maç</button>
+        <button id="tabModeFriendly" class="mode-tab friendly-tab" type="button" role="tab">🤝 Dostluk Maçı</button>
       </div>
 
       <div id="friendlyOptionsBox" class="friendly-box">
@@ -701,10 +608,7 @@
         <div id="resultTitle" class="result-title">Kazandın!</div>
         <div id="resultReason" class="result-reason">Şah mat</div>
         <div id="resultScorePill" class="result-score-pill">1 - 0</div>
-        <div class="result-actions-col">
-          <button id="resultWinSsBtn" class="result-btn ss-btn" type="button">📸 Zafer SS'ini Gör</button>
-          <button id="resultInspectBtn" class="result-btn" type="button">Tahtayı İncele</button>
-        </div>
+        <button id="resultInspectBtn" class="result-btn" type="button">Tahtayı İncele</button>
       </div>
     </div>
   </div>
@@ -898,44 +802,7 @@
     </div>
   </div><!-- /learnView -->
 
-  <!-- ==================== ZAFER GALERİSİ (BOT EKRAN GÖRÜNTÜLERİ) ==================== -->
-  <div id="galleryView" class="view-section">
-    <div class="gallery-head-card">
-      <div class="gallery-head-left">
-        <span class="gallery-title">🏆 Bot Zafer Ekran Görüntüleri</span>
-        <span id="gallerySubText" class="gallery-sub">Chess.com botlarını yendiğinde SS otomatik buraya kaydedilir.</span>
-      </div>
-      <button id="galleryRefreshBtn" class="ctrl-btn" type="button" title="Galeriyi yenile">🔄 Yenile</button>
-    </div>
-
-    <div id="galleryEmptyBox" class="gallery-empty">
-      <div>Henüz kaydedilmiş bir bot zafer ekran görüntüsü yok.<br><b>📡 Canlı → 🚀 Başlat → 🤖 Site Botu</b> üzerinden bir Chess.com botunu yendiğinde ekran görüntüsü otomatik çekilip burada listelenir!</div>
-      <button id="galleryGoLaunchBtn" class="ctrl-btn primary" type="button">🤖 Site Botu Başlat</button>
-    </div>
-
-    <div id="galleryGrid" class="gallery-grid" style="display:none"></div>
-  </div><!-- /galleryView -->
 </div>
-
-<!-- Tam Ekran Ekran Görüntüsü Görüntüleyici (Lightbox) -->
-<div id="ssLightbox" class="ss-lightbox" role="dialog" aria-modal="true">
-  <div class="ss-lb-panel">
-    <div class="ss-lb-head">
-      <span id="ssLbTitle" class="ss-lb-title">🏆 Zafer Ekran Görüntüsü</span>
-      <button id="ssLbCloseBtn" class="btn-mini" type="button" title="Kapat">✕ Kapat</button>
-    </div>
-    <div class="ss-lb-img-wrap">
-      <img id="ssLbImg" class="ss-lb-img" alt="Bot Zafer Ekran Görüntüsü">
-    </div>
-    <div id="ssLbInfo" class="ss-lb-info"></div>
-    <div class="ss-lb-actions">
-      <button id="ssLbDownloadBtn" class="ctrl-btn primary" type="button">⬇️ İndir</button>
-      <a id="ssLbOpenBtn" class="ctrl-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none">↗ Tam Boyut</a>
-      <button id="ssLbShareBtn" class="ctrl-btn warn" type="button">📤 Paylaş</button>
-    </div>
-  </div>
-</div>
-
 <div id="appToast" class="app-toast"></div>
 <script>
 const FILES = ["a","b","c","d","e","f","g","h"];
@@ -1980,17 +1847,8 @@ function render(s) {
   document.getElementById("accPill").textContent = `%${s.accuracy_profile}`;
   const modePill = document.getElementById("modePill");
   if (modePill) {
-    if (s.game_mode === "vs_computer") {
-      modePill.textContent = "🤖 Bot VS";
-      modePill.className = "pill computer";
-      modePill.style.display = "inline-block";
-    } else if (s.game_mode && s.game_mode !== "normal") {
-      modePill.textContent = "🤝 Dostluk";
-      modePill.className = "pill friendly";
-      modePill.style.display = "inline-block";
-    } else {
-      modePill.style.display = "none";
-    }
+    const isFr = s.game_mode && s.game_mode !== "normal";
+    modePill.style.display = isFr ? "inline-block" : "none";
   }
 
   const statusEl = document.getElementById("statusText");
@@ -2085,12 +1943,6 @@ function render(s) {
     PwaNotifyMgr.notifyGameOver(s, currentGameOverMeta, lastGameOverFxKey);
   } else if (s.last_result) {
     PwaNotifyMgr.notifyFromLastResult(s.last_result, 300);
-  }
-  if (typeof updateResultWinSsButton === "function") {
-    updateResultWinSsButton();
-  }
-  if (s && s.latest_win_ss && typeof WinGalleryApp !== "undefined" && typeof WinGalleryApp.ingestLiveScreenshot === "function") {
-    WinGalleryApp.ingestLiveScreenshot(s.latest_win_ss);
   }
   if (typeof syncControlPanelFromState === "function") {
     syncControlPanelFromState(s);
@@ -2505,19 +2357,9 @@ function showResultOverlay(meta) {
   document.getElementById("resultReason").textContent = meta.reason;
   document.getElementById("resultScorePill").textContent = meta.scoreStr;
 
-  updateResultWinSsButton();
   overlay.classList.add("show");
   resultOverlayDismissed = false;
   updateResultReopenButton();
-}
-
-function updateResultWinSsButton() {
-  const btn = document.getElementById("resultWinSsBtn");
-  if (!btn) return;
-  const ss = (latestState && latestState.latest_win_ss) ||
-             (latestState && latestState.last_result && latestState.last_result.win_ss) || null;
-  const show = Boolean(ss && currentGameOverMeta && currentGameOverMeta.tone === "win");
-  btn.classList.toggle("show", show);
 }
 
 function hideResultOverlay(markDismissed = true) {
@@ -2741,7 +2583,7 @@ function setLaunchRunLink(url, text = "GitHub Actions çalışmasını aç ↗")
   }
 }
 
-let selectedLaunchTab = "normal"; // "normal" | "friendly" | "vs_computer"
+let selectedLaunchTab = "normal"; // "normal" | "friendly"
 
 function updateFriendlyMethodUI() {
   const methodEl = document.getElementById("friendlyMethod");
@@ -2766,45 +2608,19 @@ function updateFriendlyMethodUI() {
   }
 }
 
-function updateComputerBotUI() {
-  const presetEl = document.getElementById("computerBotPreset");
-  const customField = document.getElementById("computerCustomField");
-  if (!presetEl || !customField) return;
-  customField.style.display = (presetEl.value === "__custom__") ? "flex" : "none";
-}
-
-function getLaunchBtnLabel() {
-  if (selectedLaunchTab === "friendly") return "🤝 Dostluk Maçını Başlat";
-  if (selectedLaunchTab === "vs_computer") return "🤖 Chess.com Botuyla Başlat";
-  return "🚀 Normal Maç Başlat";
-}
-
 function setLaunchTab(tabName) {
-  if (tabName === "friendly") selectedLaunchTab = "friendly";
-  else if (tabName === "vs_computer") selectedLaunchTab = "vs_computer";
-  else selectedLaunchTab = "normal";
-
+  selectedLaunchTab = (tabName === "friendly") ? "friendly" : "normal";
   const tabN = document.getElementById("tabModeNormal");
   const tabF = document.getElementById("tabModeFriendly");
-  const tabC = document.getElementById("tabModeComputer");
   const fBox = document.getElementById("friendlyOptionsBox");
-  const cBox = document.getElementById("computerOptionsBox");
-  const siteEl = document.getElementById("launchSite");
   const btn = document.getElementById("ctrlLaunchBtn");
-
   if (tabN) tabN.classList.toggle("active", selectedLaunchTab === "normal");
   if (tabF) tabF.classList.toggle("active", selectedLaunchTab === "friendly");
-  if (tabC) tabC.classList.toggle("active", selectedLaunchTab === "vs_computer");
   if (fBox) fBox.classList.toggle("show", selectedLaunchTab === "friendly");
-  if (cBox) cBox.classList.toggle("show", selectedLaunchTab === "vs_computer");
-  if (selectedLaunchTab === "vs_computer" && siteEl) {
-    siteEl.value = "chess.com";
-  }
   if (btn && !btn.disabled) {
-    btn.textContent = getLaunchBtnLabel();
+    btn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
   }
   updateFriendlyMethodUI();
-  updateComputerBotUI();
 }
 
 function loadLaunchPrefs() {
@@ -2821,13 +2637,9 @@ function loadLaunchPrefs() {
     if (p.fMethod && document.getElementById("friendlyMethod")) document.getElementById("friendlyMethod").value = p.fMethod;
     if (p.fRated && document.getElementById("friendlyRated")) document.getElementById("friendlyRated").value = p.fRated;
     if (p.fTarget && document.getElementById("friendlyTarget")) document.getElementById("friendlyTarget").value = p.fTarget;
-    if (p.cPreset && document.getElementById("computerBotPreset")) document.getElementById("computerBotPreset").value = p.cPreset;
-    if (p.cCustom && document.getElementById("computerBotCustom")) document.getElementById("computerBotCustom").value = p.cCustom;
-    if (p.cColor && document.getElementById("computerBotColor")) document.getElementById("computerBotColor").value = p.cColor;
     if (p.tab) setLaunchTab(p.tab);
   } catch (e) {}
   updateFriendlyMethodUI();
-  updateComputerBotUI();
 }
 
 function saveLaunchPrefs(p) {
@@ -3118,14 +2930,9 @@ async function launchBotFromVault() {
   }
 
   const isFriendly = (selectedLaunchTab === "friendly");
-  const isComputer = (selectedLaunchTab === "vs_computer");
   const fMethod = document.getElementById("friendlyMethod") ? document.getElementById("friendlyMethod").value : "friend_accept";
   const fRated = document.getElementById("friendlyRated") ? document.getElementById("friendlyRated").value : "casual";
   const fTarget = document.getElementById("friendlyTarget") ? document.getElementById("friendlyTarget").value.trim() : "";
-  const cPreset = document.getElementById("computerBotPreset") ? document.getElementById("computerBotPreset").value : "Nelson";
-  const cCustom = document.getElementById("computerBotCustom") ? document.getElementById("computerBotCustom").value.trim() : "";
-  const cColor = document.getElementById("computerBotColor") ? document.getElementById("computerBotColor").value : "random";
-  let cTarget = (cPreset === "__custom__") ? cCustom : cPreset;
 
   if (isFriendly) {
     if (fMethod === "friend_link") {
@@ -3143,13 +2950,6 @@ async function launchBotFromVault() {
       }
     } else if (fMethod === "friend_challenge" && !fTarget) {
       setCtrlMsg("Lütfen meydan okunacak arkadaşın kullanıcı adını girin.", "err");
-      return;
-    }
-  } else if (isComputer) {
-    site = "chess.com";
-    document.getElementById("launchSite").value = "chess.com";
-    if (!cTarget) {
-      setCtrlMsg("Lütfen karşılaşmak istediğiniz Chess.com bot adını veya linkini yazın.", "err");
       return;
     }
   }
@@ -3176,14 +2976,13 @@ async function launchBotFromVault() {
     }
 
     // 2) workflow_dispatch tetikle
-    if (launchBtn) launchBtn.textContent = isComputer ? "🤖 Başlatılıyor..." : (isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...");
+    if (launchBtn) launchBtn.textContent = isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...";
     setCtrlMsg("GitHub Actions başlatma isteği gönderiliyor...");
     saveLaunchPrefs({
       tab: selectedLaunchTab,
       site, tc, acc, games: gamesNum, minT, maxT,
       fMethod, fRated,
-      fTarget: fMethod === "friend_link" ? "" : fTarget,
-      cPreset, cCustom, cColor
+      fTarget: fMethod === "friend_link" ? "" : fTarget
     });
 
     const inputsPayload = {
@@ -3198,10 +2997,6 @@ async function launchBotFromVault() {
       inputsPayload.game_mode = fMethod || "friend_accept";
       if (fTarget) inputsPayload.friend_target = fTarget;
       if (fRated && fRated !== "casual") inputsPayload.friendly_rated = fRated;
-    } else if (isComputer) {
-      inputsPayload.game_mode = "vs_computer";
-      inputsPayload.friend_target = cTarget;
-      if (cColor && cColor !== "random") inputsPayload.bot_color = cColor;
     }
 
     const wf = encodeURIComponent(unlockedVault.workflow || "run-bot.yml");
@@ -3227,18 +3022,12 @@ async function launchBotFromVault() {
       lastLaunchRunCheck = 0;
       setLaunchRunLink(`https://github.com/${unlockedVault.repo}/actions`, "GitHub Actions sekmesini aç ↗");
       setCtrlMsg(
-        isComputer
-          ? `✓ Chess.com bot maçı (${cTarget}) başlatıldı! ~25–45 sn içinde bağlanacak...`
-          : (isFriendly
-            ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
-            : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)..."),
+        isFriendly
+          ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
+          : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)...",
         "ok"
       );
-      setOfflineStatus(
-        isComputer
-          ? `🤖 ${cTarget} botuna karşı başlatılıyor... ~30 sn`
-          : (isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn")
-      );
+      setOfflineStatus(isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn");
       updateControlLockUI();
       if (pollTimer) clearTimeout(pollTimer);
       schedulePoll(4000);
@@ -3257,8 +3046,8 @@ async function launchBotFromVault() {
 
     if (res.status === 422) {
       const targetTag = `${unlockedVault.repo}/${unlockedVault.workflow}@${unlockedVault.ref}`;
-      if (errMsg && (errMsg.toLowerCase().includes("unexpected inputs") || errMsg.toLowerCase().includes("not in the list"))) {
-        setCtrlMsg(`Hedef workflow (${targetTag}) güncel değil — run-bot.yml dosyasını güncelleyin: ${errMsg}`, "err");
+      if (errMsg && errMsg.toLowerCase().includes("unexpected inputs")) {
+        setCtrlMsg(`Hedef workflow (${targetTag}) yeni dostluk alanlarını tanımıyor: ${errMsg}`, "err");
       } else {
         setCtrlMsg(`GitHub 422 Hatası (${targetTag}): ${errMsg || "Geçersiz parametre"}`, "err");
       }
@@ -3276,7 +3065,7 @@ async function launchBotFromVault() {
   } finally {
     if (launchBtn) {
       launchBtn.disabled = false;
-      launchBtn.textContent = getLaunchBtnLabel();
+      launchBtn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
     }
   }
 }
@@ -3325,13 +3114,8 @@ function initControlMenu() {
 
   const tabN = document.getElementById("tabModeNormal");
   const tabF = document.getElementById("tabModeFriendly");
-  const tabC = document.getElementById("tabModeComputer");
   if (tabN) tabN.addEventListener("click", () => setLaunchTab("normal"));
   if (tabF) tabF.addEventListener("click", () => setLaunchTab("friendly"));
-  if (tabC) tabC.addEventListener("click", () => setLaunchTab("vs_computer"));
-
-  const cPresetEl = document.getElementById("computerBotPreset");
-  if (cPresetEl) cPresetEl.addEventListener("change", updateComputerBotUI);
 
   const fMethodEl = document.getElementById("friendlyMethod");
   if (fMethodEl) fMethodEl.addEventListener("change", updateFriendlyMethodUI);
@@ -5914,357 +5698,12 @@ const ChessAcademyApp = (() => {
   return { init, refreshMistakes: () => { updateMistakesBadge(); if (mode === "mistakes") renderMistakesList(); } };
 })();
 
-// ===================== BOT ZAFER GALERİSİ (SS GÖRÜNTÜLEYİCİ & İNDİRİCİ) =====================
-const WinGalleryApp = (() => {
-  let items = [];
-  let liveSessionItems = [];
-  let currentLightboxItem = null;
-  let lastLoadedAt = 0;
-  let loading = false;
-  let inited = false;
-
-  function formatDateTr(tsSec) {
-    if (!tsSec) return "";
-    try {
-      const d = new Date(Number(tsSec) * 1000);
-      return d.toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function resolveImageCandidates(item) {
-    const urls = [];
-    const push = (u) => {
-      if (u && typeof u === "string" && !urls.includes(u)) urls.push(u);
-    };
-    if (!item) return urls;
-
-    // 1) Canlı tünel aktifse ve bu oturumdan geldiyse anında tünelden yükle (GitHub CDN gecikmesi yok)
-    if (item.local_url && typeof activeTunnelUrl === "string" && activeTunnelUrl) {
-      push(activeTunnelUrl.replace(/\/+$/, "") + item.local_url);
-    }
-    // 2) GitHub raw (commit anında erişilebilir)
-    if (item.raw_url) {
-      push(item.raw_url);
-    } else if (REPO_INFO && item.filename) {
-      push(`https://raw.githubusercontent.com/${REPO_INFO.owner}/${REPO_INFO.repo}/main/wins/${item.filename}`);
-    }
-    // 3) GitHub Pages yerel dosyası
-    if (item.pages_url) {
-      push(item.pages_url);
-    } else if (item.filename) {
-      push(`./wins/${item.filename}`);
-    }
-    return urls;
-  }
-
-  function applyImgWithFallback(imgEl, item) {
-    const cands = resolveImageCandidates(item);
-    let idx = 0;
-    imgEl.onerror = () => {
-      idx++;
-      if (idx < cands.length) {
-        imgEl.src = cands[idx];
-      } else {
-        imgEl.onerror = null;
-      }
-    };
-    if (cands.length > 0) {
-      imgEl.src = cands[0];
-    }
-  }
-
-  function mergeLists(remoteItems) {
-    const byName = new Map();
-    for (const it of liveSessionItems) {
-      if (it && it.filename) byName.set(it.filename, Object.assign({}, it));
-    }
-    for (const it of (remoteItems || [])) {
-      if (!it || !it.filename) continue;
-      if (byName.has(it.filename)) {
-        // Yerel + uzak veriyi birleştir (raw_url'yi uzak kaynaktan koru, local_url'yi canlıdan koru)
-        byName.set(it.filename, Object.assign({}, it, byName.get(it.filename), {
-          raw_url: it.raw_url || byName.get(it.filename).raw_url || ""
-        }));
-      } else {
-        byName.set(it.filename, Object.assign({}, it));
-      }
-    }
-    items = Array.from(byName.values()).sort((a, b) => Number(b.finished_at || 0) - Number(a.finished_at || 0));
-  }
-
-  function updateCountUI() {
-    const badge = document.getElementById("galleryCountBadge");
-    if (badge) {
-      badge.textContent = String(items.length);
-      badge.classList.toggle("show", items.length > 0);
-    }
-    const sub = document.getElementById("gallerySubText");
-    if (sub) {
-      sub.textContent = items.length > 0
-        ? `${items.length} zafer ekran görüntüsü kayıtlı • Büyütmek veya indirmek için dokun`
-        : "Chess.com botlarını yendiğinde SS otomatik buraya kaydedilir.";
-    }
-  }
-
-  function renderGallery() {
-    updateCountUI();
-    const grid = document.getElementById("galleryGrid");
-    const empty = document.getElementById("galleryEmptyBox");
-    if (!grid || !empty) return;
-
-    if (!items.length) {
-      empty.style.display = "flex";
-      grid.style.display = "none";
-      return;
-    }
-
-    empty.style.display = "none";
-    grid.style.display = "grid";
-    grid.innerHTML = "";
-
-    for (const item of items) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "gallery-card";
-
-      const botTitle = item.bot_name + (item.bot_rating ? ` (${item.bot_rating})` : "");
-      const movesTxt = item.moves ? `${item.moves} hamle` : "";
-      const dateTxt = formatDateTr(item.finished_at);
-
-      card.innerHTML = `
-        <div class="gallery-thumb-wrap">
-          <img class="gallery-thumb" loading="lazy" alt="${botTitle}">
-          <span class="gallery-score-tag">${item.score || "1 - 0"}</span>
-          <span class="gallery-bot-tag">🤖 ${botTitle}</span>
-        </div>
-        <div class="gallery-meta">
-          <div class="gallery-reason">🏆 ${item.reason || "Zafer"}</div>
-          <div class="gallery-date"><span>${movesTxt}</span><span>${dateTxt}</span></div>
-        </div>
-      `;
-      const imgEl = card.querySelector("img");
-      applyImgWithFallback(imgEl, item);
-      card.addEventListener("click", () => openLightbox(item));
-      grid.appendChild(card);
-    }
-  }
-
-  async function refresh(force = false) {
-    const now = Date.now();
-    if (loading) return;
-    if (!force && (now - lastLoadedAt) < 12000 && items.length > 0) {
-      renderGallery();
-      return;
-    }
-    loading = true;
-    const refBtn = document.getElementById("galleryRefreshBtn");
-    if (refBtn && force) {
-      refBtn.disabled = true;
-      refBtn.textContent = "⏳ Yükleniyor...";
-    }
-
-    try {
-      let bestDoc = null;
-      const pick = (d) => {
-        if (!d) return;
-        const arr = Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : null);
-        if (!arr) return;
-        const ts = Number(d.updated_at || 0);
-        if (!bestDoc || ts > bestDoc.ts || (ts === bestDoc.ts && arr.length > bestDoc.items.length)) {
-          bestDoc = { ts, items: arr };
-        }
-      };
-
-      const tasks = [
-        fetchJsonWithTimeout("./wins.json?t=" + now, 3500).then(pick)
-      ];
-      if (REPO_INFO) {
-        const rawUrl = `https://raw.githubusercontent.com/${REPO_INFO.owner}/${REPO_INFO.repo}/main/wins.json?t=${now}`;
-        tasks.push(fetchJsonWithTimeout(rawUrl, 4500).then(pick));
-        if (force && now >= apiRateLimitedUntil) {
-          const apiUrl = `https://api.github.com/repos/${REPO_INFO.owner}/${REPO_INFO.repo}/contents/wins.json?t=${now}`;
-          tasks.push(
-            fetchJsonWithTimeout(apiUrl, 4500).then((apiData) => {
-              if (apiData && apiData.content) {
-                try { pick(JSON.parse(decodeBase64Utf8(apiData.content))); } catch (e) {}
-              }
-            })
-          );
-        }
-      }
-      await Promise.all(tasks);
-      mergeLists(bestDoc ? bestDoc.items : []);
-      lastLoadedAt = Date.now();
-      renderGallery();
-    } finally {
-      loading = false;
-      if (refBtn) {
-        refBtn.disabled = false;
-        refBtn.textContent = "🔄 Yenile";
-      }
-    }
-  }
-
-  function ingestLiveScreenshot(ss) {
-    if (!ss || !ss.filename) return;
-    const idx = liveSessionItems.findIndex(x => x.filename === ss.filename);
-    if (idx >= 0) {
-      liveSessionItems[idx] = Object.assign({}, liveSessionItems[idx], ss);
-    } else {
-      liveSessionItems.unshift(Object.assign({}, ss));
-      showAppToast(`📸 ${ss.bot_name || "Bot"} zafer ekran görüntüsü kaydedildi!`, "ok", 3800);
-    }
-    mergeLists(items);
-    renderGallery();
-  }
-
-  function openLightbox(item) {
-    if (!item) return;
-    currentLightboxItem = item;
-    const lb = document.getElementById("ssLightbox");
-    const img = document.getElementById("ssLbImg");
-    const title = document.getElementById("ssLbTitle");
-    const info = document.getElementById("ssLbInfo");
-    const openBtn = document.getElementById("ssLbOpenBtn");
-    const shareBtn = document.getElementById("ssLbShareBtn");
-    if (!lb || !img) return;
-
-    const botTitle = item.bot_name + (item.bot_rating ? ` (${item.bot_rating})` : "");
-    title.textContent = `🏆 ${botTitle} Mağlup Edildi!`;
-    applyImgWithFallback(img, item);
-
-    const cands = resolveImageCandidates(item);
-    const primaryUrl = cands[0] || item.raw_url || item.pages_url || "#";
-    if (openBtn) openBtn.href = primaryUrl;
-
-    const parts = [];
-    if (item.reason) parts.push(`<b>Sonuç:</b> ${item.reason} (${item.score || "1 - 0"})`);
-    if (item.moves) parts.push(`<b>Hamle:</b> ${item.moves}`);
-    if (item.accuracy) parts.push(`<b>Doğruluk:</b> %${item.accuracy}`);
-    if (item.finished_at) parts.push(`<b>Tarih:</b> ${formatDateTr(item.finished_at)}`);
-    info.innerHTML = parts.map(p => `<span>${p}</span>`).join("");
-
-    if (shareBtn) {
-      shareBtn.style.display = (typeof navigator.share === "function") ? "inline-flex" : "none";
-    }
-    lb.classList.add("show");
-  }
-
-  function closeLightbox() {
-    const lb = document.getElementById("ssLightbox");
-    if (lb) lb.classList.remove("show");
-  }
-
-  async function downloadCurrent() {
-    const item = currentLightboxItem;
-    if (!item) return;
-    const cands = resolveImageCandidates(item);
-    const fname = item.filename || "bot-zafer.png";
-
-    for (const url of cands) {
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) continue;
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = fname;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
-        showAppToast("⬇️ Ekran görüntüsü indiriliyor...", "ok");
-        return;
-      } catch (e) {}
-    }
-    // Yedek: yeni sekmede aç
-    if (cands[0]) window.open(cands[0], "_blank", "noopener");
-  }
-
-  async function shareCurrent() {
-    const item = currentLightboxItem;
-    if (!item || typeof navigator.share !== "function") return;
-    const cands = resolveImageCandidates(item);
-    const botTitle = item.bot_name + (item.bot_rating ? ` (${item.bot_rating})` : "");
-    const text = `Chess.com botu ${botTitle} yenildi! (${item.reason || "Zafer"})`;
-
-    // Mümkünse doğrudan görsel dosyası olarak paylaş
-    if (cands[0] && navigator.canShare) {
-      try {
-        const res = await fetch(cands[0], { cache: "no-store" });
-        if (res.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], item.filename || "zafer.png", { type: blob.type || "image/png" });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: `🏆 ${botTitle}`, text, files: [file] });
-            return;
-          }
-        }
-      } catch (e) {}
-    }
-    try {
-      await navigator.share({ title: `🏆 ${botTitle}`, text, url: cands[0] || window.location.href });
-    } catch (e) {}
-  }
-
-  function init() {
-    if (inited) return;
-    inited = true;
-
-    const refBtn = document.getElementById("galleryRefreshBtn");
-    if (refBtn) refBtn.addEventListener("click", () => refresh(true));
-
-    const goLaunch = document.getElementById("galleryGoLaunchBtn");
-    if (goLaunch) {
-      goLaunch.addEventListener("click", () => {
-        if (typeof window.switchAppTab === "function") window.switchAppTab("liveView");
-        if (typeof setLaunchTab === "function") setLaunchTab("vs_computer");
-        if (typeof openControlDrawer === "function") openControlDrawer(false);
-      });
-    }
-
-    const lb = document.getElementById("ssLightbox");
-    const closeBtn = document.getElementById("ssLbCloseBtn");
-    const dlBtn = document.getElementById("ssLbDownloadBtn");
-    const shBtn = document.getElementById("ssLbShareBtn");
-    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
-    if (dlBtn) dlBtn.addEventListener("click", downloadCurrent);
-    if (shBtn) shBtn.addEventListener("click", shareCurrent);
-    if (lb) {
-      lb.addEventListener("click", (ev) => {
-        if (ev.target === lb) closeLightbox();
-      });
-    }
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") closeLightbox();
-    });
-
-    const resSsBtn = document.getElementById("resultWinSsBtn");
-    if (resSsBtn) {
-      resSsBtn.addEventListener("click", () => {
-        const ss = (latestState && latestState.latest_win_ss) ||
-                   (latestState && latestState.last_result && latestState.last_result.win_ss) ||
-                   (items.length > 0 ? items[0] : null);
-        if (ss) openLightbox(ss);
-      });
-    }
-
-    refresh(false);
-  }
-
-  return { init, refresh, ingestLiveScreenshot, openLightbox };
-})();
-
-// ===================== ANA SEKME YÖNETİMİ (CANLI / BOTLA OYNA / DERSLER / GALERİ) =====================
+// ===================== ANA SEKME YÖNETİMİ (CANLI / BOTLA OYNA / DERSLER) =====================
 function initAppNavigation() {
   const tabs = [
     { btn: "navLiveBtn", view: "liveView" },
     { btn: "navPlayBtn", view: "playView" },
-    { btn: "navLearnBtn", view: "learnView" },
-    { btn: "navGalleryBtn", view: "galleryView" }
+    { btn: "navLearnBtn", view: "learnView" }
   ];
   let playInited = false;
   let learnInited = false;
@@ -6287,8 +5726,6 @@ function initAppNavigation() {
       } else if (typeof ChessAcademyApp.refreshMistakes === "function") {
         ChessAcademyApp.refreshMistakes();
       }
-    } else if (targetView === "galleryView") {
-      WinGalleryApp.refresh(true);
     }
   }
 
@@ -6298,8 +5735,6 @@ function initAppNavigation() {
     const b = document.getElementById(t.btn);
     if (b) b.addEventListener("click", () => switchTab(t.view));
   }
-
-  WinGalleryApp.init();
 }
 
 initAppNavigation();
