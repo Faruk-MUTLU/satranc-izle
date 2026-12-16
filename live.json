@@ -1,26 +1,12 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://cb9500f9be9c67.app.lhr.life",
   "backup_url": "",
-  "urls": [],
-  "site": "chess.com",
+  "urls": [
+    "https://cb9500f9be9c67.app.lhr.life"
+  ],
+  "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797439233,
-  "last_result": {
-    "id": 2,
-    "finished_at": 1797439219,
-    "game_idx": 2,
-    "max_games": 2,
-    "outcome": "Kaybettin",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "loss",
-    "opp_name": "GM_guriii",
-    "opp_rating": "1925",
-    "wins": 1,
-    "draws": 0,
-    "losses": 1,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797439515
 }
