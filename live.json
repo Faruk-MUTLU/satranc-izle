@@ -1,26 +1,13 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://11b60715db6f70.app.lhr.life",
   "backup_url": "",
-  "urls": [],
-  "site": "lichess.org",
+  "urls": [
+    "https://11b60715db6f70.app.lhr.life"
+  ],
+  "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797441551,
-  "last_result": {
-    "id": 2,
-    "finished_at": 1797441541,
-    "game_idx": 2,
-    "max_games": 2,
-    "outcome": "Kazandın",
-    "reason": "Siyah oyundan çekildi • Zafer Beyazın",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "Atrax173",
-    "opp_rating": "1860?",
-    "wins": 2,
-    "draws": 0,
-    "losses": 0,
-    "site": "Lichess.org"
-  }
+  "fcm_enabled": true,
+  "updated_at": 1797444209
 }
