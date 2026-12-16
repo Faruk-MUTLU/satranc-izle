@@ -1,14 +1,12 @@
 {
-  "online": true,
-  "url": "https://23d21e73180d44.app.lhr.life",
+  "online": false,
+  "url": "",
   "backup_url": "",
-  "urls": [
-    "https://23d21e73180d44.app.lhr.life"
-  ],
+  "urls": [],
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797441541,
+  "updated_at": 1797441551,
   "last_result": {
     "id": 2,
     "finished_at": 1797441541,
