@@ -1,26 +1,12 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://23d21e73180d44.app.lhr.life",
   "backup_url": "",
-  "urls": [],
+  "urls": [
+    "https://23d21e73180d44.app.lhr.life"
+  ],
   "site": "lichess.org",
   "requires_token": false,
   "controls_require_password": true,
-  "updated_at": 1797440442,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797440432,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kazandın",
-    "reason": "Beyaz oyundan çekildi • Zafer Siyahın",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "artamahramizadeh",
-    "opp_rating": "1041",
-    "wins": 3,
-    "draws": 0,
-    "losses": 0,
-    "site": "Lichess.org"
-  }
+  "updated_at": 1797441026
 }
