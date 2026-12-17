@@ -1,27 +1,14 @@
 {
-  "online": false,
-  "url": "",
-  "backup_url": "",
-  "urls": [],
+  "online": true,
+  "url": "https://cleaning-sage-inns-letters.trycloudflare.com",
+  "backup_url": "https://741318af6ce3ae.app.lhr.life",
+  "urls": [
+    "https://cleaning-sage-inns-letters.trycloudflare.com",
+    "https://741318af6ce3ae.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797481165,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797481154,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kazandın",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "ali-ghsm",
-    "opp_rating": "1772",
-    "wins": 2,
-    "draws": 0,
-    "losses": 0,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797485280
 }
