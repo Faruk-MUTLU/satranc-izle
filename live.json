@@ -1,16 +1,13 @@
 {
-  "online": true,
-  "url": "https://cleaning-sage-inns-letters.trycloudflare.com",
-  "backup_url": "https://741318af6ce3ae.app.lhr.life",
-  "urls": [
-    "https://cleaning-sage-inns-letters.trycloudflare.com",
-    "https://741318af6ce3ae.app.lhr.life"
-  ],
+  "online": false,
+  "url": "",
+  "backup_url": "",
+  "urls": [],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797486768,
+  "updated_at": 1797486780,
   "last_result": {
     "id": 3,
     "finished_at": 1797486768,
