@@ -1,27 +1,13 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://4311cc97f4a5e6.app.lhr.life",
   "backup_url": "",
-  "urls": [],
+  "urls": [
+    "https://4311cc97f4a5e6.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797486780,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797486768,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kaybettin",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "loss",
-    "opp_name": "HaimiyaMinNo1",
-    "opp_rating": "1959",
-    "wins": 2,
-    "draws": 0,
-    "losses": 1,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797530498
 }
