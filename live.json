@@ -1,27 +1,14 @@
 {
-  "online": false,
-  "url": "",
-  "backup_url": "",
-  "urls": [],
+  "online": true,
+  "url": "https://brain-ambien-shell-beatles.trycloudflare.com",
+  "backup_url": "https://9a6a66760d05e7.app.lhr.life",
+  "urls": [
+    "https://brain-ambien-shell-beatles.trycloudflare.com",
+    "https://9a6a66760d05e7.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797446061,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797446032,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kazandın",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "win",
-    "opp_name": "4telman1o",
-    "opp_rating": "1927",
-    "wins": 2,
-    "draws": 0,
-    "losses": 1,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797479641
 }
