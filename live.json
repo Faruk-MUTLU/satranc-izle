@@ -10,5 +10,21 @@
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797479641
+  "updated_at": 1797479696,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797479696,
+    "game_idx": 1,
+    "max_games": 2,
+    "outcome": "Bitti",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "draw",
+    "opp_name": "ItsMePedz",
+    "opp_rating": "1922",
+    "wins": 0,
+    "draws": 0,
+    "losses": 0,
+    "site": "Chess.com"
+  }
 }
