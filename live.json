@@ -1,16 +1,13 @@
 {
-  "online": true,
-  "url": "https://brain-ambien-shell-beatles.trycloudflare.com",
-  "backup_url": "https://9a6a66760d05e7.app.lhr.life",
-  "urls": [
-    "https://brain-ambien-shell-beatles.trycloudflare.com",
-    "https://9a6a66760d05e7.app.lhr.life"
-  ],
+  "online": false,
+  "url": "",
+  "backup_url": "",
+  "urls": [],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797481154,
+  "updated_at": 1797481165,
   "last_result": {
     "id": 3,
     "finished_at": 1797481154,
