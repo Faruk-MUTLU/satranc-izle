@@ -10,5 +10,21 @@
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797485280
+  "updated_at": 1797486066,
+  "last_result": {
+    "id": 1,
+    "finished_at": 1797486065,
+    "game_idx": 1,
+    "max_games": 3,
+    "outcome": "Kazandın",
+    "reason": "Maç tamamlandı",
+    "reason_code": "other",
+    "tone": "win",
+    "opp_name": "yomamaslondon",
+    "opp_rating": "1939",
+    "wins": 1,
+    "draws": 0,
+    "losses": 0,
+    "site": "Chess.com"
+  }
 }
