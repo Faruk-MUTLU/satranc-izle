@@ -1,27 +1,13 @@
 {
-  "online": false,
-  "url": "",
+  "online": true,
+  "url": "https://3dd4dc5fb89c4a.app.lhr.life",
   "backup_url": "",
-  "urls": [],
+  "urls": [
+    "https://3dd4dc5fb89c4a.app.lhr.life"
+  ],
   "site": "chess.com",
   "requires_token": false,
   "controls_require_password": true,
   "fcm_enabled": true,
-  "updated_at": 1797533012,
-  "last_result": {
-    "id": 3,
-    "finished_at": 1797533000,
-    "game_idx": 3,
-    "max_games": 3,
-    "outcome": "Kaybettin",
-    "reason": "Maç tamamlandı",
-    "reason_code": "other",
-    "tone": "loss",
-    "opp_name": "GMjay-123",
-    "opp_rating": "1991",
-    "wins": 2,
-    "draws": 0,
-    "losses": 1,
-    "site": "Chess.com"
-  }
+  "updated_at": 1797588559
 }
