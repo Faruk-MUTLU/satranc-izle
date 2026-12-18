@@ -296,7 +296,20 @@
   .friendly-hint{font-size:11px;line-height:1.4;color:#a7d9c2}
 
   /* ===== ANA SEKME ÇUBUĞU (CANLI / BOTLA OYNA / DERSLER) ===== */
-  .app-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
+  .app-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px}
+  .app-nav-btn.acct-nav.active{background:#263419;border-color:#68993a;color:#d6f5b0}
+  .err-banner{display:none;flex-direction:column;gap:6px;background:#3f1d1d;border:1.5px solid #ef4444;border-radius:10px;padding:10px 12px;color:#fee2e2}
+  .err-banner.show{display:flex}
+  .err-banner-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:#fca5a5}
+  .err-banner-msg{font-size:12px;line-height:1.4;color:#fee2e2}
+  .acct-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .acct-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:#161512;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+  .acct-chip.active{background:#2e3d20;border-color:#81b64c;color:#d6f5b0}
+  .acct-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:#161512;border:1px solid #2e2c28;font-size:11px;color:#bcb9b0}
+  .acct-section-hdr{font-size:12px;font-weight:800;margin-top:4px;color:#a9e36f}
+  .acct-section-hdr.lichess{color:#7dd3fc}
+  .acct-badge-dot{display:none;width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
+  .acct-badge-dot.show{display:inline-block}
   .app-nav-btn{padding:8px 6px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
   .app-nav-btn:hover{color:var(--text);background:#282622}
   .app-nav-btn.active{background:#2d3d1f;border-color:#68993a;color:#d6f5b0}
@@ -408,9 +421,10 @@
   </div>
 
   <div class="app-nav" role="tablist">
-    <button id="navLiveBtn" class="app-nav-btn active" type="button" role="tab">📡 Canlı İzle</button>
-    <button id="navPlayBtn" class="app-nav-btn play-nav" type="button" role="tab">🤖 Botla Oyna</button>
+    <button id="navLiveBtn" class="app-nav-btn active" type="button" role="tab">📡 Canlı</button>
+    <button id="navPlayBtn" class="app-nav-btn play-nav" type="button" role="tab">🤖 Botla</button>
     <button id="navLearnBtn" class="app-nav-btn learn-nav" type="button" role="tab">🎓 Dersler</button>
+    <button id="navAcctBtn" class="app-nav-btn acct-nav" type="button" role="tab">👤 Hesap <span id="acctErrDot" class="acct-badge-dot"></span></button>
   </div>
 
   <div id="liveView" class="view-section active">
@@ -430,7 +444,7 @@
       <span class="ctrl-title">⚙️ Bot Kontrol &amp; Başlatıcı</span>
       <div style="display:flex;align-items:center;gap:6px">
         <span id="ctrlModeBadge" class="ctrl-badge off">Çevrimdışı</span>
-        <button id="ctrlLockBtn" class="btn-mini" type="button" style="display:none" title="Şifreyi temizle ve kilitle">🔒 Kilitle</button>
+        <span id="ctrlQuotaPill" class="ctrl-badge" style="display:none"></span>
       </div>
     </div>
 
@@ -442,11 +456,8 @@
     </div>
 
     <div id="ctrlLockView" class="ctrl-lock-view">
-      <div class="ctrl-lock-hint">Maçı herkes şifresiz izleyebilir. Botu başlatmak veya maç içi ayarları değiştirmek için panel şifresini (<b>PANEL_TOKEN</b>) girin:</div>
-      <div class="ctrl-lock-row">
-        <input id="ctrlPwdInput" class="ctrl-input" type="password" placeholder="Panel şifresi">
-        <button id="ctrlUnlockBtn" class="ctrl-btn primary" type="button">Kilidi Aç</button>
-      </div>
+      <div class="ctrl-lock-hint">Botu başlatmak ve canlı maçını izlemek için önce hesabına giriş yap veya ücretsiz kayıt ol:</div>
+      <button id="ctrlGoAccountBtn" class="ctrl-btn primary" type="button">👤 Hesap Sekmesine Git (Giriş / Kayıt)</button>
     </div>
 
     <div id="ctrlLaunchView" style="display:none;flex-direction:column;gap:9px">
@@ -585,6 +596,17 @@
     </div>
 
     <div id="ctrlMsg" class="ctrl-msg"></div>
+  </div>
+
+  <div id="liveErrorBanner" class="err-banner">
+    <div class="err-banner-head">
+      <span id="liveErrorTitle">⚠️ Hesap / Giriş Hatası</span>
+      <button id="liveErrorCloseBtn" class="btn-mini" type="button" title="Kapat">✕</button>
+    </div>
+    <div id="liveErrorMsg" class="err-banner-msg"></div>
+    <div id="liveErrorActions" style="display:flex;gap:6px">
+      <button id="liveErrorFixBtn" class="btn-mini warn" type="button">👤 Hesap Bilgilerini Düzenle</button>
+    </div>
   </div>
 
   <div class="eval-wrap">
@@ -801,6 +823,130 @@
       <button id="learnNextBtn" class="ctrl-btn primary" type="button">Sonraki →</button>
     </div>
   </div><!-- /learnView -->
+
+  <!-- ==================== HESAP (KAYIT OL / GİRİŞ YAP / BULUT PROFİL) ==================== -->
+  <div id="accountView" class="view-section">
+    <div id="acctErrorBanner" class="err-banner">
+      <div class="err-banner-head">
+        <span id="acctErrorTitle">⚠️ Hesap / Giriş Hatası</span>
+        <button id="acctErrorCloseBtn" class="btn-mini" type="button" title="Kapat">✕</button>
+      </div>
+      <div id="acctErrorMsg" class="err-banner-msg"></div>
+    </div>
+
+    <!-- Giriş Yapılmamışsa -->
+    <div id="acctGuestCard" class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:16px;font-weight:800;color:#d6e8b8">♟️ Chess Bot Hesabı</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.45">
+        Kendi hesabını oluşturup giriş yap; satranç bilgilerin ve ayarların bulutta şifreli saklanır, hiçbir davet kodu gerekmez.
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button id="authTabLogin" class="mode-tab active" type="button">Giriş Yap</button>
+        <button id="authTabRegister" class="mode-tab" type="button">Kayıt Ol</button>
+      </div>
+      <div class="ctrl-field">
+        <label class="ctrl-label" for="authUserInp"><span>Kullanıcı Adı</span></label>
+        <input id="authUserInp" class="ctrl-input" type="text" autocomplete="username" placeholder="ör. ahmet44">
+      </div>
+      <div id="authDisplayWrap" class="ctrl-field" style="display:none">
+        <label class="ctrl-label" for="authDisplayInp"><span>Görünen Ad (opsiyonel)</span></label>
+        <input id="authDisplayInp" class="ctrl-input" type="text" placeholder="ör. Ahmet">
+      </div>
+      <div class="ctrl-field">
+        <label class="ctrl-label" for="authPassInp"><span>Şifre (en az 6 karakter)</span></label>
+        <input id="authPassInp" class="ctrl-input" type="password" autocomplete="current-password" placeholder="••••••">
+      </div>
+      <button id="authSubmitBtn" class="ctrl-btn primary" type="button">Giriş Yap</button>
+      <div id="authMsg" class="ctrl-msg"></div>
+    </div>
+
+    <!-- Giriş Yapılmışsa -->
+    <div id="acctLoggedInBox" style="display:none;flex-direction:column;gap:9px">
+      <div class="card" style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div>
+            <div id="acctProfileName" style="font-size:15px;font-weight:800;color:#eae7df">--</div>
+            <div id="acctProfileSub" style="font-size:11.5px;color:var(--muted)">@-- • Bulut Senkronize</div>
+          </div>
+          <button id="acctLogoutBtn" class="ctrl-btn" type="button">Çıkış Yap</button>
+        </div>
+        <div style="background:#161512;border:1px solid #2e2c28;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px">
+            <span style="color:#bcb9b0;font-weight:700">📊 Haftalık Oyun Hakkın</span>
+            <span id="acctQuotaText" style="font-weight:800;color:#a9e36f">--</span>
+          </div>
+          <div id="acctQuotaBarWrap" style="height:6px;border-radius:99px;background:#2a2824;overflow:hidden">
+            <div id="acctQuotaBarFill" style="height:100%;width:0%;background:#81b64c;transition:width .3s ease"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <div class="card-title" style="margin-bottom:0">
+          <span>♟️ Satranç Hesap Bilgileri (Bulut — AES-256 Şifreli)</span>
+          <span id="acctCredStatus" style="font-size:10.5px;color:#a9e36f"></span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.4">
+          Bilgilerin bulut hesabında şifreli saklanır. Başka tarayıcıdan veya Android uygulamasından giriş yaptığında otomatik senkronize olur.
+        </div>
+        <div class="ctrl-field">
+          <label class="ctrl-label" for="acctDisplayName"><span>Görünen Ad</span></label>
+          <input id="acctDisplayName" class="ctrl-input" type="text" placeholder="Adın">
+        </div>
+        <div class="acct-section-hdr">Chess.com</div>
+        <div class="ctrl-grid">
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctChessUser"><span>Kullanıcı Adı / E-posta</span></label>
+            <input id="acctChessUser" class="ctrl-input" type="text" autocomplete="off" placeholder="Chess.com kullanıcı adı">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctChessPass"><span>Şifre</span></label>
+            <input id="acctChessPass" class="ctrl-input" type="password" autocomplete="new-password" placeholder="Chess.com şifre">
+          </div>
+        </div>
+        <div class="acct-section-hdr lichess">Lichess.org</div>
+        <div class="ctrl-grid">
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctLichessUser"><span>Kullanıcı Adı</span></label>
+            <input id="acctLichessUser" class="ctrl-input" type="text" autocomplete="off" placeholder="Lichess kullanıcı adı">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctLichessPass"><span>Şifre</span></label>
+            <input id="acctLichessPass" class="ctrl-input" type="password" autocomplete="new-password" placeholder="Lichess şifre">
+          </div>
+        </div>
+        <button id="acctToggleCookiesBtn" class="btn-mini" type="button" style="align-self:flex-start">🍪 Gelişmiş: Çerez (Cookie JSON) ile giriş (2FA varsa)</button>
+        <div id="acctCookiesBox" style="display:none;flex-direction:column;gap:7px">
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctChessCookies"><span>Chess.com Cookies (JSON dizi — opsiyonel)</span></label>
+            <textarea id="acctChessCookies" class="ctrl-input" rows="2" placeholder='[{"name":"...","value":"..."}]'></textarea>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-label" for="acctLichessCookies"><span>Lichess Cookies (JSON dizi — opsiyonel)</span></label>
+            <textarea id="acctLichessCookies" class="ctrl-input" rows="2" placeholder='[{"name":"lila2","value":"..."}]'></textarea>
+          </div>
+        </div>
+        <button id="acctSaveBtn" class="ctrl-btn primary" type="button">☁️ Hesap Bilgilerini Buluta Kaydet</button>
+        <div id="acctMsg" class="ctrl-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚙️ Kayıtlı Bot Ayarların</span></div>
+        <div id="acctSettingsSummary" style="font-size:12px;line-height:1.5;color:#eae7df">--</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:7px">
+      <div class="card-title" style="margin-bottom:0">
+        <span>🌐 Sunucu Bağlantısı</span>
+        <span id="serverStatusBadge" class="ctrl-badge off">Bekleniyor</span>
+      </div>
+      <div class="ctrl-lock-row">
+        <input id="customWorkerUrlInp" class="ctrl-input" type="url" placeholder="https://chess-bot-api.xxx.workers.dev (config.json otomatik okur)">
+        <button id="saveWorkerUrlBtn" class="ctrl-btn" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div><!-- /accountView -->
 
 </div>
 <div id="appToast" class="app-toast"></div>
@@ -1841,7 +1987,9 @@ function render(s) {
   dot.className = "dot live";
   if (typeof updateDirectTunnelButton === "function") updateDirectTunnelButton(false);
 
-  document.getElementById("siteName").textContent = s.site || "Chess Bot";
+  const _aName = (typeof AccountMgr !== "undefined" && AccountMgr.getActive()) ? AccountMgr.getActive().displayName : "";
+  document.getElementById("siteName").textContent = (s.site || "Chess Bot") + (_aName ? (" • " + _aName) : "");
+  if (s.last_error && typeof AccountMgr !== "undefined") AccountMgr.setError(s.last_error);
   document.getElementById("scorePill").textContent = `G:${s.wins || 0} B:${s.draws || 0} M:${s.losses || 0}`;
   document.getElementById("gamePill").textContent = `Maç ${s.game_idx}/${s.max_games}`;
   document.getElementById("accPill").textContent = `%${s.accuracy_profile}`;
@@ -2449,119 +2597,33 @@ function applyKingOutcomeDecorations(piecesLayer, pieces, isFinalPly, s) {
 }
 
 
-// ===================== CANLI KONTROL + AES-256 ŞİFRELİ BAŞLATICI =====================
-
-let controlToken = "";
-try {
-  controlToken = localStorage.getItem("chess_panel_control_token") || localStorage.getItem("chess_panel_token") || "";
-} catch (e) {}
-const _urlK = new URLSearchParams(window.location.search).get("k");
-if (_urlK) {
-  controlToken = _urlK;
-  try { localStorage.setItem("chess_panel_control_token", _urlK); } catch (e) {}
-}
+// ===================== BULUT HESAP & CANLI WORKER İSTEMCİSİ (v7) =====================
 
 let controlDrawerOpen = false;
-let controlUnlocked = false;
-let controlRequirePwd = true;
 let lastSyncedConfigVer = -1;
 let stopArmedUntil = 0;
 let stopArmTimer = null;
-
-// AES-256-GCM Şifreli Kasa (vault.json) durumu — decrypted PAT yalnızca RAM'de tutulur
-let cachedVaultObj = null;
-let unlockedVault = null; // { pat, repo, workflow, ref }
-let launchWatchUntil = 0;
-let launchStartedAt = 0;
-let lastLaunchRunCheck = 0;
-let launchCooldownUntil = 0;
 let isBotOnline = false;
+let launchWatchUntil = 0;
+let launchCooldownUntil = 0;
+let selectedLaunchTab = "normal";
+let lastStateRev = 0;
+let pollTimer = null;
+let pollInFlight = false;
 
-function b64ToBytes(b64) {
-  const bin = atob(String(b64 || "").replace(/\s+/g, ""));
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-function decodeBase64Utf8(b64) {
-  return new TextDecoder("utf-8").decode(b64ToBytes(b64));
-}
-
-async function fetchVaultJson(forceRefresh = false) {
-  if (cachedVaultObj && !forceRefresh) return cachedVaultObj;
-  const now = Date.now();
-
-  // 1) Önce yerel GitHub Pages dosyasını dene (rate limit yok)
-  const localVault = await fetchJsonWithTimeout("./vault.json?t=" + now, 4000);
-  if (localVault && localVault.ct && localVault.salt && localVault.iv) {
-    cachedVaultObj = localVault;
-    return cachedVaultObj;
+async function fetchJsonWithTimeout(url, timeoutMs = 6000, opts = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: "no-store", ...opts, signal: ctrl.signal });
+    clearTimeout(timer);
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    return { status: res.status, ok: res.ok, data };
+  } catch (e) {
+    clearTimeout(timer);
+    return { status: 0, ok: false, data: null };
   }
-
-  // 2) Yedek: GitHub Contents API (build-vault.yml yeni çalıştırıldıysa Pages CDN beklemeden alır)
-  if (typeof REPO_INFO !== "undefined" && REPO_INFO) {
-    const apiUrl = `https://api.github.com/repos/${REPO_INFO.owner}/${REPO_INFO.repo}/contents/vault.json?t=${now}`;
-    const apiData = await fetchJsonWithTimeout(apiUrl, 5000);
-    if (apiData && apiData.content) {
-      try {
-        const parsed = JSON.parse(decodeBase64Utf8(apiData.content));
-        if (parsed && parsed.ct && parsed.salt && parsed.iv) {
-          cachedVaultObj = parsed;
-          return cachedVaultObj;
-        }
-      } catch (e) {}
-    }
-  }
-  return null;
-}
-
-async function decryptVault(vault, password) {
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error("Tarayıcı Web Crypto (HTTPS) desteklemiyor.");
-  }
-  const enc = new TextEncoder();
-  const keyMaterial = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password),
-    { name: "PBKDF2" },
-    false,
-    ["deriveKey"]
-  );
-  const key = await crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt: b64ToBytes(vault.salt),
-      iterations: Number(vault.iter || 600000),
-      hash: "SHA-256"
-    },
-    keyMaterial,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["decrypt"]
-  );
-  const plainBuf = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: b64ToBytes(vault.iv), tagLength: 128 },
-    key,
-    b64ToBytes(vault.ct)
-  );
-  const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
-  if (!parsed || !parsed.pat || !parsed.repo) {
-    throw new Error("Kasa içeriği geçersiz.");
-  }
-  return {
-    pat: String(parsed.pat).trim(),
-    repo: String(parsed.repo).trim(),
-    workflow: String(parsed.workflow || "run-bot.yml").trim(),
-    ref: String(parsed.ref || "main").trim()
-  };
-}
-
-function getApiBase() {
-  if (typeof activeTunnelUrl === "string") {
-    return activeTunnelUrl;
-  }
-  return "";
 }
 
 function setCtrlMsg(text, tone = "") {
@@ -2571,19 +2633,444 @@ function setCtrlMsg(text, tone = "") {
   el.className = "ctrl-msg" + (tone ? (" " + tone) : "");
 }
 
-function setLaunchRunLink(url, text = "GitHub Actions çalışmasını aç ↗") {
-  const el = document.getElementById("launchRunLink");
-  if (!el) return;
-  if (url) {
-    el.href = url;
-    el.textContent = text;
-    el.classList.add("show");
-  } else {
-    el.classList.remove("show");
+function setOfflineStatus(msg) {
+  const dot = document.getElementById("dot");
+  if (dot) dot.className = "dot off";
+  const statusEl = document.getElementById("statusText");
+  if (statusEl) {
+    statusEl.textContent = msg;
+    statusEl.className = "status-text";
   }
 }
 
-let selectedLaunchTab = "normal"; // "normal" | "friendly"
+function updateDirectTunnelButton() {
+  const btn = document.getElementById("directTunnelBtn");
+  if (btn) btn.style.display = "none";
+}
+
+const AccountMgr = (() => {
+  const K_WORKER = "cloud_worker_url_v1";
+  const K_CUSTOM_WORKER = "cloud_worker_url_custom_v1";
+  const K_JWT = "cloud_auth_jwt_v1";
+  const K_USER = "cloud_user_cache_v1";
+  const K_DEVID = "chess_bot_device_id_v1";
+
+  let workerUrl = "";
+  let hasCustomWorker = false;
+  let authToken = "";
+  let deviceId = "";
+  let currentUser = null;
+  let quota = { exempt: false, used: 0, limit: 10, remaining: 10 };
+  let lastErrObj = null;
+  let dismissedErrAt = 0;
+  let settingsTimer = null;
+  let isRegisterMode = false;
+
+  function loadLocal() {
+    try {
+      deviceId = localStorage.getItem(K_DEVID) || "";
+      if (deviceId.length < 10) {
+        const rnd = crypto.getRandomValues(new Uint8Array(12));
+        deviceId = "web_" + Array.from(rnd).map(b => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem(K_DEVID, deviceId);
+      }
+      const custom = (localStorage.getItem(K_CUSTOM_WORKER) || "").trim().replace(/\/+$/, "");
+      if (/^https?:\/\//i.test(custom)) {
+        workerUrl = custom;
+        hasCustomWorker = true;
+      } else {
+        workerUrl = (localStorage.getItem(K_WORKER) || "").trim().replace(/\/+$/, "");
+      }
+      authToken = (localStorage.getItem(K_JWT) || "").trim();
+      const uRaw = localStorage.getItem(K_USER) || "";
+      if (authToken && uRaw) {
+        currentUser = JSON.parse(uRaw);
+      }
+    } catch (e) {}
+  }
+
+  function saveCache() {
+    try {
+      localStorage.setItem(K_JWT, authToken);
+      if (currentUser) localStorage.setItem(K_USER, JSON.stringify(currentUser));
+      else localStorage.removeItem(K_USER);
+    } catch (e) {}
+  }
+
+  function isLoggedIn() { return Boolean(authToken && currentUser); }
+  function isServerReady() { return /^https?:\/\//i.test(workerUrl) && !workerUrl.includes("BURAYA_CLOUDFLARE"); }
+  function getWorkerUrl() { return workerUrl; }
+  function getToken() { return authToken; }
+  function getDeviceId() { return deviceId; }
+  function getActive() { return currentUser; }
+  function getQuota() { return quota; }
+
+  async function discoverWorkerUrl() {
+    if (hasCustomWorker) return;
+    const r = await fetchJsonWithTimeout("./config.json?t=" + Date.now(), 4000);
+    if (r.ok && r.data && typeof r.data.worker_url === "string") {
+      const clean = r.data.worker_url.trim().replace(/\/+$/, "");
+      if (/^https?:\/\//i.test(clean) && !clean.includes("BURAYA_CLOUDFLARE")) {
+        workerUrl = clean;
+        try { localStorage.setItem(K_WORKER, clean); } catch (e) {}
+        syncAccountUI();
+      }
+    }
+  }
+
+  function updateQuota(q) {
+    if (!q || typeof q !== "object") return;
+    quota = {
+      exempt: Boolean(q.exempt),
+      used: Number(q.used || 0),
+      limit: Number(q.limit || 10),
+      remaining: Number(q.remaining !== undefined ? q.remaining : Math.max(0, (q.limit || 10) - (q.used || 0)))
+    };
+    syncAccountUI();
+    updateControlLockUI();
+  }
+
+  function setError(err) {
+    if (!err || typeof err !== "object" || !err.message) return;
+    const at = Number(err.at || 0);
+    if (at > 0 && at <= dismissedErrAt) return;
+    const prevAt = lastErrObj ? Number(lastErrObj.at || 0) : 0;
+    lastErrObj = err;
+    renderErrorBanners();
+    if (at > prevAt) {
+      const prefix = err.type === "quota" ? "⛔ Kota Dolu: " : (err.type === "auth" ? "⚠️ Giriş Hatası: " : "⚠️ Hata: ");
+      showAppToast(prefix + err.message, "err", 5500);
+    }
+  }
+
+  function dismissError() {
+    const at = lastErrObj ? Number(lastErrObj.at || 0) : Math.floor(Date.now() / 1000);
+    if (at > dismissedErrAt) dismissedErrAt = at;
+    lastErrObj = null;
+    renderErrorBanners();
+  }
+
+  function renderErrorBanners() {
+    const hasErr = Boolean(lastErrObj && lastErrObj.message);
+    const isAuth = Boolean(hasErr && lastErrObj.type === "auth");
+    const isQuota = Boolean(hasErr && lastErrObj.type === "quota");
+    const title = hasErr
+      ? (isQuota ? "⛔ Haftalık Oyun Limiti Doldu" : (isAuth ? "⚠️ Hesap / Giriş Hatası" : "⚠️ Bot Hatası") + (lastErrObj.site ? ` (${lastErrObj.site})` : ""))
+      : "";
+    const msg = hasErr ? String(lastErrObj.message) : "";
+
+    const lb = document.getElementById("liveErrorBanner");
+    if (lb) {
+      lb.classList.toggle("show", hasErr);
+      const lt = document.getElementById("liveErrorTitle");
+      const lm = document.getElementById("liveErrorMsg");
+      const la = document.getElementById("liveErrorActions");
+      if (lt) lt.textContent = title;
+      if (lm) lm.textContent = msg;
+      if (la) la.style.display = isAuth ? "flex" : "none";
+    }
+    const ab = document.getElementById("acctErrorBanner");
+    if (ab) {
+      ab.classList.toggle("show", hasErr);
+      const at = document.getElementById("acctErrorTitle");
+      const am = document.getElementById("acctErrorMsg");
+      if (at) at.textContent = title;
+      if (am) am.textContent = msg;
+    }
+    const dot = document.getElementById("acctErrDot");
+    if (dot) dot.classList.toggle("show", isAuth || isQuota);
+  }
+
+  async function refreshProfile() {
+    if (!isLoggedIn() || !isServerReady()) return;
+    const r = await fetchJsonWithTimeout(`${workerUrl}/api/me?dev=${encodeURIComponent(deviceId)}`, 8000, {
+      headers: { "Authorization": "Bearer " + authToken }
+    });
+    if (r.status === 401) {
+      logout();
+      return;
+    }
+    if (r.ok && r.data && r.data.ok) {
+      if (r.data.user) currentUser = r.data.user;
+      if (r.data.quota) updateQuota(r.data.quota);
+      if (r.data.last_error) setError(r.data.last_error);
+      saveCache();
+      loadLaunchPrefs();
+      syncAccountUI();
+    }
+  }
+
+  async function submitAuth(username, password, displayName) {
+    if (!isServerReady()) {
+      await discoverWorkerUrl();
+      if (!isServerReady()) {
+        return { ok: false, msg: "Sunucu (Cloudflare Worker) adresi yapılandırılmamış! Aşağıdan Worker URL girin veya config.json dosyasını güncelleyin." };
+      }
+    }
+    const endpoint = isRegisterMode ? "/api/auth/register" : "/api/auth/login";
+    const r = await fetchJsonWithTimeout(`${workerUrl}${endpoint}`, 12000, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, displayName, deviceId })
+    });
+    if (r.ok && r.data && r.data.ok) {
+      authToken = r.data.token || "";
+      currentUser = r.data.user || null;
+      if (r.data.quota) updateQuota(r.data.quota);
+      lastErrObj = null;
+      saveCache();
+      loadLaunchPrefs();
+      syncAccountUI();
+      updateControlLockUI();
+      triggerManualRefresh();
+      return { ok: true, msg: r.data.msg || "✓ Başarılı!" };
+    }
+    return { ok: false, msg: (r.data && r.data.error) ? r.data.error : "Sunucuya ulaşılamadı." };
+  }
+
+  function logout() {
+    authToken = "";
+    currentUser = null;
+    quota = { exempt: false, used: 0, limit: 10, remaining: 10 };
+    isBotOnline = false;
+    launchWatchUntil = 0;
+    lastStateRev = 0;
+    lastErrObj = null;
+    saveCache();
+    syncAccountUI();
+    updateControlLockUI();
+    setOfflineStatus("Botu başlatmak ve izlemek için 👤 Hesap sekmesinden giriş yapın");
+  }
+
+  async function saveCredentials(payload) {
+    if (!isLoggedIn() || !isServerReady()) return { ok: false, msg: "Önce giriş yapın." };
+    const r = await fetchJsonWithTimeout(`${workerUrl}/api/me/credentials`, 12000, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+      body: JSON.stringify(payload)
+    });
+    if (r.ok && r.data && r.data.ok) {
+      if (r.data.user) currentUser = r.data.user;
+      saveCache();
+      dismissError();
+      syncAccountUI();
+      refreshProfile();
+      return { ok: true, msg: r.data.msg || "✓ Kaydedildi!" };
+    }
+    return { ok: false, msg: (r.data && r.data.error) ? r.data.error : "Kaydedilemedi." };
+  }
+
+  function updateSettings(patch, syncCloud = true) {
+    if (!currentUser) return;
+    currentUser.settings = Object.assign({}, currentUser.settings || {}, patch || {});
+    saveCache();
+    syncAccountUI();
+    if (syncCloud && isLoggedIn() && isServerReady()) {
+      if (settingsTimer) clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(() => {
+        fetchJsonWithTimeout(`${workerUrl}/api/me/settings`, 8000, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authToken },
+          body: JSON.stringify(currentUser.settings)
+        });
+      }, 650);
+    }
+  }
+
+  function syncAccountUI() {
+    const guest = document.getElementById("acctGuestCard");
+    const box = document.getElementById("acctLoggedInBox");
+    const logged = isLoggedIn();
+    if (guest) guest.style.display = logged ? "none" : "flex";
+    if (box) box.style.display = logged ? "flex" : "none";
+
+    const srvBadge = document.getElementById("serverStatusBadge");
+    const srvInp = document.getElementById("customWorkerUrlInp");
+    if (srvBadge) {
+      srvBadge.textContent = isServerReady() ? "✓ Aktif" : "Ayar Gerekli";
+      srvBadge.className = isServerReady() ? "ctrl-badge" : "ctrl-badge off";
+    }
+    if (srvInp && document.activeElement !== srvInp && workerUrl) {
+      srvInp.value = workerUrl;
+    }
+
+    if (logged && currentUser) {
+      const u = currentUser;
+      const pn = document.getElementById("acctProfileName");
+      const ps = document.getElementById("acctProfileSub");
+      if (pn) pn.textContent = u.displayName || u.id;
+      if (ps) ps.textContent = `@${u.id} • Bulut Senkronize`;
+
+      const qt = document.getElementById("acctQuotaText");
+      const qb = document.getElementById("acctQuotaBarFill");
+      const qWrap = document.getElementById("acctQuotaBarWrap");
+      if (qt) {
+        qt.textContent = quota.exempt ? "∞ Sınırsız (Özel)" : `${quota.used} / ${quota.limit} maç (Kalan: ${quota.remaining})`;
+        qt.style.color = quota.exempt ? "#a9e36f" : (quota.remaining > 0 ? "#fcd34d" : "#fca5a5");
+      }
+      if (qWrap) qWrap.style.display = quota.exempt ? "none" : "block";
+      if (qb && quota.limit > 0) {
+        qb.style.width = `${Math.min(100, Math.round((quota.used / quota.limit) * 100))}%`;
+        qb.style.background = quota.remaining > 0 ? "#81b64c" : "#ef4444";
+      }
+
+      const stEl = document.getElementById("acctCredStatus");
+      if (stEl) {
+        const parts = [];
+        if (u.hasChessCreds) parts.push("✓ Chess.com");
+        if (u.hasLichessCreds) parts.push("✓ Lichess");
+        stEl.textContent = parts.length ? parts.join(" • ") : "Bilgi girilmedi";
+      }
+
+      const creds = u.credentials || {};
+      const setV = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = v || "";
+      };
+      setV("acctDisplayName", u.displayName);
+      setV("acctChessUser", creds.chessUsername);
+      setV("acctChessPass", creds.chessPassword);
+      setV("acctChessCookies", creds.chessCookies);
+      setV("acctLichessUser", creds.lichessUsername);
+      setV("acctLichessPass", creds.lichessPassword);
+      setV("acctLichessCookies", creds.lichessCookies);
+
+      const s = u.settings || {};
+      const sumEl = document.getElementById("acctSettingsSummary");
+      if (sumEl) {
+        sumEl.textContent = `Site: ${s.site || "chess.com"} • Süre: ${s.tc || "10+0"} • Doğruluk: %${s.acc || "70-80"} • Maç: ${s.games || 1} • Düşünme: ${Number(s.minT || 1.5).toFixed(1)}s – ${Number(s.maxT || 5.5).toFixed(1)}s`;
+      }
+      const siteNameEl = document.getElementById("siteName");
+      if (siteNameEl && !isBotOnline) {
+        siteNameEl.textContent = `Chess Bot • ${u.displayName || u.id}`;
+      }
+    } else {
+      const siteNameEl = document.getElementById("siteName");
+      if (siteNameEl && !isBotOnline) siteNameEl.textContent = "Chess Bot";
+    }
+    renderErrorBanners();
+  }
+
+  function initUI() {
+    const tLog = document.getElementById("authTabLogin");
+    const tReg = document.getElementById("authTabRegister");
+    const dispWrap = document.getElementById("authDisplayWrap");
+    const subBtn = document.getElementById("authSubmitBtn");
+    const authMsg = document.getElementById("authMsg");
+    const setAuthMode = (reg) => {
+      isRegisterMode = reg;
+      if (tLog) tLog.classList.toggle("active", !reg);
+      if (tReg) tReg.classList.toggle("active", reg);
+      if (dispWrap) dispWrap.style.display = reg ? "flex" : "none";
+      if (subBtn) subBtn.textContent = reg ? "Hesap Oluştur" : "Giriş Yap";
+      if (authMsg) authMsg.textContent = "";
+    };
+    if (tLog) tLog.addEventListener("click", () => setAuthMode(false));
+    if (tReg) tReg.addEventListener("click", () => setAuthMode(true));
+
+    const doAuth = async () => {
+      if (!subBtn) return;
+      subBtn.disabled = true;
+      if (authMsg) { authMsg.textContent = isRegisterMode ? "Hesap oluşturuluyor..." : "Giriş yapılıyor..."; authMsg.className = "ctrl-msg"; }
+      const res = await submitAuth(
+        document.getElementById("authUserInp").value,
+        document.getElementById("authPassInp").value,
+        document.getElementById("authDisplayInp").value
+      );
+      subBtn.disabled = false;
+      if (authMsg) {
+        authMsg.textContent = res.msg;
+        authMsg.className = "ctrl-msg " + (res.ok ? "ok" : "err");
+      }
+      if (res.ok) {
+        document.getElementById("authPassInp").value = "";
+        showAppToast(res.msg, "ok");
+      }
+    };
+    if (subBtn) subBtn.addEventListener("click", doAuth);
+    const pInp = document.getElementById("authPassInp");
+    if (pInp) pInp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); doAuth(); } });
+
+    const outBtn = document.getElementById("acctLogoutBtn");
+    if (outBtn) outBtn.addEventListener("click", () => { logout(); showAppToast("Çıkış yapıldı."); });
+
+    const ckToggle = document.getElementById("acctToggleCookiesBtn");
+    const ckBox = document.getElementById("acctCookiesBox");
+    if (ckToggle && ckBox) {
+      ckToggle.addEventListener("click", () => {
+        ckBox.style.display = ckBox.style.display === "flex" ? "none" : "flex";
+      });
+    }
+
+    const saveBtn = document.getElementById("acctSaveBtn");
+    const acctMsg = document.getElementById("acctMsg");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", async () => {
+        saveBtn.disabled = true;
+        if (acctMsg) { acctMsg.textContent = "Buluta kaydediliyor..."; acctMsg.className = "ctrl-msg"; }
+        const res = await saveCredentials({
+          displayName: document.getElementById("acctDisplayName").value,
+          chessUsername: document.getElementById("acctChessUser").value,
+          chessPassword: document.getElementById("acctChessPass").value,
+          chessCookies: document.getElementById("acctChessCookies").value,
+          lichessUsername: document.getElementById("acctLichessUser").value,
+          lichessPassword: document.getElementById("acctLichessPass").value,
+          lichessCookies: document.getElementById("acctLichessCookies").value
+        });
+        saveBtn.disabled = false;
+        if (acctMsg) {
+          acctMsg.textContent = res.msg;
+          acctMsg.className = "ctrl-msg " + (res.ok ? "ok" : "err");
+        }
+      });
+    }
+
+    const saveSrvBtn = document.getElementById("saveWorkerUrlBtn");
+    if (saveSrvBtn) {
+      saveSrvBtn.addEventListener("click", async () => {
+        const val = (document.getElementById("customWorkerUrlInp").value || "").trim().replace(/\/+$/, "");
+        if (!val) {
+          hasCustomWorker = false;
+          try { localStorage.removeItem(K_CUSTOM_WORKER); } catch (e) {}
+          await discoverWorkerUrl();
+          showAppToast("Otomatik config.json keşfine dönüldü.");
+          return;
+        }
+        if (!/^https?:\/\//i.test(val)) {
+          showAppToast("Geçerli bir Worker URL girin (https://...)", "err");
+          return;
+        }
+        workerUrl = val;
+        hasCustomWorker = true;
+        try {
+          localStorage.setItem(K_CUSTOM_WORKER, val);
+          localStorage.setItem(K_WORKER, val);
+        } catch (e) {}
+        syncAccountUI();
+        showAppToast("✓ Sunucu adresi kaydedildi!", "ok");
+        if (isLoggedIn()) refreshProfile();
+      });
+    }
+
+    const close1 = document.getElementById("liveErrorCloseBtn");
+    const close2 = document.getElementById("acctErrorCloseBtn");
+    const fixBtn = document.getElementById("liveErrorFixBtn");
+    if (close1) close1.addEventListener("click", dismissError);
+    if (close2) close2.addEventListener("click", dismissError);
+    if (fixBtn) fixBtn.addEventListener("click", () => {
+      if (typeof window.switchAppTab === "function") window.switchAppTab("accountView");
+    });
+
+    syncAccountUI();
+  }
+
+  loadLocal();
+  return {
+    isLoggedIn, isServerReady, getWorkerUrl, getToken, getDeviceId, getActive, getQuota,
+    discoverWorkerUrl, refreshProfile, updateQuota, updateSettings, setError, dismissError,
+    syncAccountUI, initUI, logout
+  };
+})();
 
 function updateFriendlyMethodUI() {
   const methodEl = document.getElementById("friendlyMethod");
@@ -2591,20 +3078,19 @@ function updateFriendlyMethodUI() {
   const inpEl = document.getElementById("friendlyTarget");
   const hintEl = document.getElementById("friendlyHint");
   if (!methodEl || !lblEl || !inpEl || !hintEl) return;
-
   const m = methodEl.value;
   if (m === "friend_link") {
     lblEl.textContent = "Davet Linki (Lichess veya Chess.com)";
     inpEl.placeholder = "https://lichess.org/... veya https://www.chess.com/play/...";
-    hintEl.textContent = "Arkadaşının oluşturduğu dostluk maçı linkini yapıştır; bot doğrudan o maça katılır (siteyi linkten otomatik seçer).";
+    hintEl.textContent = "Arkadaşının oluşturduğu dostluk maçı linkini yapıştır; bot doğrudan o maça katılır.";
   } else if (m === "friend_challenge") {
     lblEl.textContent = "Arkadaş Kullanıcı Adı";
     inpEl.placeholder = "Örn: arkadas_kullanici";
-    hintEl.textContent = "Bot seçtiğin sitede bu kullanıcıya dostluk maçı daveti gönderir (arkadaşın önce davet atarsa onu da kabul eder).";
+    hintEl.textContent = "Bot seçtiğin sitede bu kullanıcıya dostluk maçı daveti gönderir.";
   } else {
     lblEl.textContent = "Arkadaş Kullanıcı Adı (opsiyonel)";
     inpEl.placeholder = "Boş bırakırsanız gelen ilk daveti kabul eder";
-    hintEl.textContent = "Bot hesaba giriş yapar ve arkadaşının gönderdiği dostluk davetini otomatik kabul eder (çoklu maçta rövanş destekli).";
+    hintEl.textContent = "Bot hesaba giriş yapar ve arkadaşının gönderdiği dostluk davetini otomatik kabul eder.";
   }
 }
 
@@ -2625,25 +3111,43 @@ function setLaunchTab(tabName) {
 
 function loadLaunchPrefs() {
   try {
-    const raw = localStorage.getItem("chess_panel_launch_prefs");
-    if (!raw) return;
-    const p = JSON.parse(raw);
+    const u = AccountMgr.getActive();
+    const p = (u && u.settings) ? u.settings : null;
+    if (!p) return;
     if (p.site) document.getElementById("launchSite").value = p.site;
     if (p.tc) document.getElementById("launchTc").value = p.tc;
     if (p.acc) document.getElementById("launchAcc").value = p.acc;
     if (p.games) document.getElementById("launchGames").value = p.games;
-    if (p.minT) document.getElementById("launchMinThink").value = p.minT;
-    if (p.maxT) document.getElementById("launchMaxThink").value = p.maxT;
-    if (p.fMethod && document.getElementById("friendlyMethod")) document.getElementById("friendlyMethod").value = p.fMethod;
-    if (p.fRated && document.getElementById("friendlyRated")) document.getElementById("friendlyRated").value = p.fRated;
-    if (p.fTarget && document.getElementById("friendlyTarget")) document.getElementById("friendlyTarget").value = p.fTarget;
-    if (p.tab) setLaunchTab(p.tab);
+    if (p.minT) document.getElementById("launchMinThink").value = Number(p.minT).toFixed(1);
+    if (p.maxT) document.getElementById("launchMaxThink").value = Number(p.maxT).toFixed(1);
+    if (document.getElementById("friendlyMethod")) document.getElementById("friendlyMethod").value = p.fMethod || "friend_accept";
+    if (document.getElementById("friendlyRated")) document.getElementById("friendlyRated").value = p.fRated || "casual";
+    if (document.getElementById("friendlyTarget")) document.getElementById("friendlyTarget").value = p.fTarget || "";
+    setLaunchTab(p.tab || "normal");
   } catch (e) {}
   updateFriendlyMethodUI();
 }
 
-function saveLaunchPrefs(p) {
-  try { localStorage.setItem("chess_panel_launch_prefs", JSON.stringify(p)); } catch (e) {}
+function saveCurrentLaunchFormPrefs() {
+  const fMethod = document.getElementById("friendlyMethod") ? document.getElementById("friendlyMethod").value : "friend_accept";
+  const fRated = document.getElementById("friendlyRated") ? document.getElementById("friendlyRated").value : "casual";
+  const fTarget = document.getElementById("friendlyTarget") ? document.getElementById("friendlyTarget").value.trim() : "";
+  const minT = parseFloat(String(document.getElementById("launchMinThink").value).replace(",", "."));
+  const maxT = parseFloat(String(document.getElementById("launchMaxThink").value).replace(",", "."));
+  const gamesNum = parseInt(document.getElementById("launchGames").value, 10);
+  const patch = {
+    tab: selectedLaunchTab,
+    site: document.getElementById("launchSite").value,
+    tc: document.getElementById("launchTc").value,
+    acc: document.getElementById("launchAcc").value,
+    fMethod,
+    fRated,
+    fTarget: fMethod === "friend_link" ? "" : fTarget
+  };
+  if (!Number.isNaN(gamesNum) && gamesNum >= 1 && gamesNum <= 50) patch.games = gamesNum;
+  if (!Number.isNaN(minT) && minT >= 0.2 && minT <= 30) patch.minT = minT;
+  if (!Number.isNaN(maxT) && maxT >= 0.2 && maxT <= 30) patch.maxT = maxT;
+  AccountMgr.updateSettings(patch, true);
 }
 
 function updateQuickLaunchButton() {
@@ -2653,7 +3157,7 @@ function updateQuickLaunchButton() {
   const launching = launchWatchUntil > Date.now() && !isBotOnline;
   if (btn) {
     btn.style.display = show ? "inline-flex" : "none";
-    btn.textContent = launching ? "⏳ Başlatılıyor" : "🚀 Başlat";
+    btn.textContent = !AccountMgr.isLoggedIn() ? "👤 Giriş Yap" : (launching ? "⏳ Başlatılıyor" : "🚀 Başlat");
   }
   if (metaEl && show && metaEl.textContent === "--") {
     metaEl.style.display = "none";
@@ -2666,9 +3170,8 @@ function updateControlLockUI() {
   const lockView = document.getElementById("ctrlLockView");
   const formView = document.getElementById("ctrlFormView");
   const launchView = document.getElementById("ctrlLaunchView");
-  const lockBtn = document.getElementById("ctrlLockBtn");
   const modeBadge = document.getElementById("ctrlModeBadge");
-  const targetRepoEl = document.getElementById("launchTargetRepo");
+  const qPill = document.getElementById("ctrlQuotaPill");
   if (!lockView || !formView || !launchView) return;
 
   if (modeBadge) {
@@ -2684,31 +3187,30 @@ function updateControlLockUI() {
     }
   }
 
-  const unlockedOnline = isBotOnline && (!controlRequirePwd || controlUnlocked);
-  const unlockedOffline = !isBotOnline && controlUnlocked && Boolean(unlockedVault);
+  const logged = AccountMgr.isLoggedIn();
+  if (qPill) {
+    if (logged) {
+      const q = AccountMgr.getQuota();
+      qPill.style.display = "inline-flex";
+      qPill.textContent = q.exempt ? "∞ Sınırsız" : `Hak: ${q.remaining}/${q.limit}`;
+    } else {
+      qPill.style.display = "none";
+    }
+  }
 
-  if (unlockedOnline) {
+  if (!logged) {
+    lockView.style.display = "flex";
+    launchView.style.display = "none";
+    formView.style.display = "none";
+  } else if (isBotOnline) {
     lockView.style.display = "none";
     launchView.style.display = "none";
     formView.style.display = "flex";
-  } else if (unlockedOffline) {
+  } else {
     lockView.style.display = "none";
     formView.style.display = "none";
     launchView.style.display = "flex";
-    if (targetRepoEl && unlockedVault) {
-      targetRepoEl.textContent = `${unlockedVault.repo} (${unlockedVault.workflow}@${unlockedVault.ref})`;
-    }
-  } else {
-    formView.style.display = "none";
-    launchView.style.display = "none";
-    lockView.style.display = "flex";
   }
-
-  if (lockBtn) {
-    const showLock = controlUnlocked && (unlockedOffline || (controlRequirePwd && unlockedOnline));
-    lockBtn.style.display = showLock ? "inline-flex" : "none";
-  }
-
   updateQuickLaunchButton();
 }
 
@@ -2723,193 +3225,58 @@ function populateControlFields(s, force = false) {
   const pauseBtn = document.getElementById("ctrlPauseBtn");
   const stopAfterBtn = document.getElementById("ctrlStopAfterBtn");
 
-  if (gamesValEl) {
-    const curG = s.game_idx || 0;
-    const maxG = s.max_games || 1;
-    gamesValEl.textContent = `${curG} / ${maxG} maç`;
-  }
-  if (stopAfterBtn) {
-    const curG = Math.max(1, s.game_idx || 1);
-    const maxG = s.max_games || 1;
-    stopAfterBtn.disabled = (maxG <= curG);
-  }
+  if (gamesValEl) gamesValEl.textContent = `${s.game_idx || 0} / ${s.max_games || 1} maç`;
+  if (stopAfterBtn) stopAfterBtn.disabled = ((s.max_games || 1) <= Math.max(1, s.game_idx || 1));
   if (pauseBtn) {
     const isPaused = Boolean(s.paused);
     pauseBtn.textContent = isPaused ? "▶ Devam Et" : "⏸ Duraklat";
     pauseBtn.className = isPaused ? "ctrl-btn primary" : "ctrl-btn warn";
   }
-
   if (!force && ver === lastSyncedConfigVer) return;
   lastSyncedConfigVer = ver;
 
   const activeEl = document.activeElement;
-  if (accEl && activeEl !== accEl && s.accuracy_profile) {
-    accEl.value = s.accuracy_profile;
-  }
-  if (tcEl && activeEl !== tcEl && s.time_control) {
-    tcEl.value = s.time_control;
-  }
-  if (minEl && activeEl !== minEl && typeof s.min_think_sec === "number") {
-    minEl.value = s.min_think_sec.toFixed(1);
-  }
-  if (maxEl && activeEl !== maxEl && typeof s.max_think_sec === "number") {
-    maxEl.value = s.max_think_sec.toFixed(1);
-  }
+  if (accEl && activeEl !== accEl && s.accuracy_profile) accEl.value = s.accuracy_profile;
+  if (tcEl && activeEl !== tcEl && s.time_control) tcEl.value = s.time_control;
+  if (minEl && activeEl !== minEl && typeof s.min_think_sec === "number") minEl.value = s.min_think_sec.toFixed(1);
+  if (maxEl && activeEl !== maxEl && typeof s.max_think_sec === "number") maxEl.value = s.max_think_sec.toFixed(1);
 }
 
 function syncControlPanelFromState(s) {
   if (!s) return;
   isBotOnline = true;
-  if (launchWatchUntil > 0) {
-    launchWatchUntil = 0;
-    setLaunchRunLink("");
-  }
-  if (typeof s.controls_require_password === "boolean") {
-    controlRequirePwd = s.controls_require_password;
-  }
+  launchWatchUntil = 0;
   updateControlLockUI();
   populateControlFields(s, false);
 }
 
 async function sendControlRequest(payload) {
-  const base = getApiBase();
-  if (typeof activeTunnelUrl === "string" && !base) {
-    setCtrlMsg("Bot çevrimdışı — bağlantı kurulunca ayar yapılabilir.", "err");
+  if (!AccountMgr.isLoggedIn() || !AccountMgr.isServerReady()) {
+    setCtrlMsg("Önce hesabınıza giriş yapın.", "err");
     return null;
   }
-
-  const headers = { "Content-Type": "application/json" };
-  if (controlToken) headers["X-Panel-Token"] = controlToken;
-  if (base && base.includes("pinggy")) headers["X-Pinggy-No-Screen"] = "1";
-
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
-  try {
-    const res = await fetch(base + "/control", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload),
-      cache: "no-store",
-      signal: ctrl.signal
-    });
-    clearTimeout(timer);
-    let data = {};
-    try { data = await res.json(); } catch (e) {}
-
-    if (res.status === 401 || res.status === 403) {
-      controlUnlocked = false;
-      unlockedVault = null;
-      updateControlLockUI();
-      setCtrlMsg(data.error || "Panel şifresi hatalı!", "err");
-      return null;
-    }
-    if (!res.ok || data.ok === false) {
-      setCtrlMsg(data.error || ("İstek başarısız (HTTP " + res.status + ")"), "err");
-      return null;
-    }
-    return data;
-  } catch (e) {
-    clearTimeout(timer);
-    setCtrlMsg("Sunucuya ulaşılamadı, tekrar deneyin.", "err");
+  const r = await fetchJsonWithTimeout(`${AccountMgr.getWorkerUrl()}/api/live/control`, 9000, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + AccountMgr.getToken()
+    },
+    body: JSON.stringify(payload)
+  });
+  if (r.status === 401) {
+    AccountMgr.logout();
     return null;
   }
+  if (!r.ok || !r.data || r.data.ok === false) {
+    setCtrlMsg((r.data && r.data.error) || "Sunucuya ulaşılamadı.", "err");
+    return null;
+  }
+  return r.data;
 }
 
-async function tryUnlockWithToken(tok, silent = false) {
-  const clean = (tok || "").trim();
-  if (!clean) {
-    if (!silent) setCtrlMsg("Lütfen şifreyi girin.", "err");
-    return false;
-  }
-  controlToken = clean;
-
-  // Bot çevrimiçi ise canlı tünelden doğrula (+ arka planda kasayı da aç)
-  if (isBotOnline && getApiBase()) {
-    if (!silent) setCtrlMsg("Şifre doğrulanıyor...");
-    const resp = await sendControlRequest({ action: "auth" });
-    if (resp && resp.ok) {
-      controlUnlocked = true;
-      try { localStorage.setItem("chess_panel_control_token", clean); } catch (e) {}
-      const inp = document.getElementById("ctrlPwdInput");
-      if (inp) inp.value = "";
-      // Arka planda vault.json varsa onu da hazır et (maç bitince tek tıkla başlatma için)
-      fetchVaultJson(false).then((v) => {
-        if (v) decryptVault(v, clean).then((d) => { unlockedVault = d; }).catch(() => {});
-      }).catch(() => {});
-      updateControlLockUI();
-      populateControlFields(latestState, true);
-      setCtrlMsg(silent ? "" : "Kontrol kilidi açıldı.", silent ? "" : "ok");
-      return true;
-    }
-    if (silent) setCtrlMsg("");
-    return false;
-  }
-
-  // Bot çevrimdışı ise AES-256 şifreli kasayı (vault.json) aç
-  if (!silent) setCtrlMsg("Şifreli kasa (AES-256) açılıyor...");
-  const vault = await fetchVaultJson(!silent);
-  if (!vault) {
-    if (!silent) {
-      setCtrlMsg("vault.json bulunamadı! Önce satranc-izle deposunda build-vault.yml işini çalıştırın.", "err");
-    }
-    return false;
-  }
-
-  try {
-    const decrypted = await decryptVault(vault, clean);
-    unlockedVault = decrypted;
-    controlUnlocked = true;
-    try { localStorage.setItem("chess_panel_control_token", clean); } catch (e) {}
-    const inp = document.getElementById("ctrlPwdInput");
-    if (inp) inp.value = "";
-    updateControlLockUI();
-    setCtrlMsg(silent ? "" : "✓ Kasa açıldı! Botu buradan başlatabilirsiniz.", silent ? "" : "ok");
-    return true;
-  } catch (e) {
-    unlockedVault = null;
-    controlUnlocked = false;
-    updateControlLockUI();
-    if (!silent) {
-      setCtrlMsg("Panel şifresi hatalı! (vault.json açılamadı)", "err");
-    } else {
-      setCtrlMsg("");
-    }
-    return false;
-  }
-}
-
-async function fetchLatestBotRun(vault) {
-  if (!vault || !vault.pat || !vault.repo) return null;
-  const wf = encodeURIComponent(vault.workflow || "run-bot.yml");
-  const url = `https://api.github.com/repos/${vault.repo}/actions/workflows/${wf}/runs?per_page=1&t=${Date.now()}`;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 6000);
-  try {
-    const res = await fetch(url, {
-      headers: {
-        "Authorization": "Bearer " + vault.pat,
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
-      cache: "no-store",
-      signal: ctrl.signal
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && Array.isArray(data.workflow_runs) && data.workflow_runs.length > 0) {
-      return data.workflow_runs[0];
-    }
-    return null;
-  } catch (e) {
-    clearTimeout(timer);
-    return null;
-  }
-}
-
-async function launchBotFromVault() {
-  if (!unlockedVault) {
-    setCtrlMsg("Önce panel şifresiyle kilidi açın.", "err");
+async function launchBotViaCloud() {
+  if (!AccountMgr.isLoggedIn()) {
+    setCtrlMsg("Önce 👤 Hesap sekmesinden giriş yapın.", "err");
     return;
   }
   const now = Date.now();
@@ -2934,142 +3301,47 @@ async function launchBotFromVault() {
   const fRated = document.getElementById("friendlyRated") ? document.getElementById("friendlyRated").value : "casual";
   const fTarget = document.getElementById("friendlyTarget") ? document.getElementById("friendlyTarget").value.trim() : "";
 
-  if (isFriendly) {
-    if (fMethod === "friend_link") {
-      if (!fTarget || !/^https?:\/\//i.test(fTarget)) {
-        setCtrlMsg("Lütfen geçerli bir davet linki (https://...) yapıştırın.", "err");
-        return;
-      }
-      const low = fTarget.toLowerCase();
-      if (low.includes("lichess.org")) {
-        site = "lichess.org";
-        document.getElementById("launchSite").value = site;
-      } else if (low.includes("chess.com")) {
-        site = "chess.com";
-        document.getElementById("launchSite").value = site;
-      }
-    } else if (fMethod === "friend_challenge" && !fTarget) {
-      setCtrlMsg("Lütfen meydan okunacak arkadaşın kullanıcı adını girin.", "err");
-      return;
-    }
-  }
-
   const launchBtn = document.getElementById("ctrlLaunchBtn");
   if (launchBtn) {
     launchBtn.disabled = true;
-    launchBtn.textContent = "⏳ Kontrol ediliyor...";
+    launchBtn.textContent = "⏳ Başlatılıyor...";
+  }
+  setCtrlMsg("Bulut sunucusu botu başlatıyor...");
+  AccountMgr.dismissError();
+
+  const r = await fetchJsonWithTimeout(`${AccountMgr.getWorkerUrl()}/api/bot/launch`, 15000, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + AccountMgr.getToken()
+    },
+    body: JSON.stringify({
+      site, tc, acc, games: gamesNum, minT, maxT,
+      tab: selectedLaunchTab, fMethod, fRated, fTarget,
+      deviceId: AccountMgr.getDeviceId()
+    })
+  });
+
+  if (launchBtn) {
+    launchBtn.disabled = false;
+    launchBtn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
   }
 
-  try {
-    // 1) Zaten çalışan/sırada bekleyen bir bot varsa çakışmayı önle
-    const latestRun = await fetchLatestBotRun(unlockedVault);
-    if (latestRun && (latestRun.status === "queued" || latestRun.status === "in_progress" || latestRun.status === "waiting")) {
-      launchStartedAt = Date.now() - 15000;
-      launchWatchUntil = Date.now() + 210000;
-      launchCooldownUntil = Date.now() + 15000;
-      setLaunchRunLink(latestRun.html_url, "Çalışan GitHub Actions işini gör ↗");
-      setCtrlMsg("Bot zaten çalışıyor veya sırada! Canlı bağlantı bekleniyor...", "ok");
-      setOfflineStatus("Bot çalışıyor • Tünel bağlantısı bekleniyor...");
-      updateControlLockUI();
-      triggerManualRefresh();
-      return;
-    }
-
-    // 2) workflow_dispatch tetikle
-    if (launchBtn) launchBtn.textContent = isFriendly ? "🤝 Başlatılıyor..." : "🚀 Başlatılıyor...";
-    setCtrlMsg("GitHub Actions başlatma isteği gönderiliyor...");
-    saveLaunchPrefs({
-      tab: selectedLaunchTab,
-      site, tc, acc, games: gamesNum, minT, maxT,
-      fMethod, fRated,
-      fTarget: fMethod === "friend_link" ? "" : fTarget
-    });
-
-    const inputsPayload = {
-      site: site || "chess.com",
-      time_control: tc || "10+0",
-      max_games: String(gamesNum),
-      accuracy_profile: acc || "70-80",
-      min_think_sec: String(minT),
-      max_think_sec: String(maxT)
-    };
-    if (isFriendly) {
-      inputsPayload.game_mode = fMethod || "friend_accept";
-      if (fTarget) inputsPayload.friend_target = fTarget;
-      if (fRated && fRated !== "casual") inputsPayload.friendly_rated = fRated;
-    }
-
-    const wf = encodeURIComponent(unlockedVault.workflow || "run-bot.yml");
-    const dispatchUrl = `https://api.github.com/repos/${unlockedVault.repo}/actions/workflows/${wf}/dispatches`;
-    const res = await fetch(dispatchUrl, {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + unlockedVault.pat,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
-      body: JSON.stringify({
-        ref: unlockedVault.ref || "main",
-        inputs: inputsPayload
-      })
-    });
-
-    if (res.status === 204 || res.ok) {
-      launchStartedAt = Date.now();
-      launchWatchUntil = Date.now() + 210000;
-      launchCooldownUntil = Date.now() + 20000;
-      lastLaunchRunCheck = 0;
-      setLaunchRunLink(`https://github.com/${unlockedVault.repo}/actions`, "GitHub Actions sekmesini aç ↗");
-      setCtrlMsg(
-        isFriendly
-          ? "✓ Dostluk maçı başlatıldı! Bot ~25–45 sn içinde bağlanacak..."
-          : "✓ Başlatma komutu gönderildi! Bot hazırlanıyor (~25–45 sn içinde bağlanacak)...",
-        "ok"
-      );
-      setOfflineStatus(isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor (GitHub Actions)... ~30 sn");
-      updateControlLockUI();
-      if (pollTimer) clearTimeout(pollTimer);
-      schedulePoll(4000);
-      return;
-    }
-
-    let errMsg = "";
-    try {
-      const errJson = await res.json();
-      errMsg = errJson.message || "";
-      if (Array.isArray(errJson.errors) && errJson.errors.length > 0) {
-        const details = errJson.errors.map(x => (typeof x === "string" ? x : (x.message || JSON.stringify(x)))).join("; ");
-        if (details) errMsg = errMsg ? `${errMsg} (${details})` : details;
-      }
-    } catch (e) {}
-
-    if (res.status === 422) {
-      const targetTag = `${unlockedVault.repo}/${unlockedVault.workflow}@${unlockedVault.ref}`;
-      if (errMsg && errMsg.toLowerCase().includes("unexpected inputs")) {
-        setCtrlMsg(`Hedef workflow (${targetTag}) yeni dostluk alanlarını tanımıyor: ${errMsg}`, "err");
-      } else {
-        setCtrlMsg(`GitHub 422 Hatası (${targetTag}): ${errMsg || "Geçersiz parametre"}`, "err");
-      }
-    } else if (res.status === 401) {
-      setCtrlMsg("LAUNCHER_PAT geçersiz veya süresi dolmuş! Yeni token ile kasayı güncelleyin.", "err");
-    } else if (res.status === 403) {
-      setCtrlMsg("LAUNCHER_PAT yetkisi yetersiz (advanced-chess için Actions: Read and write izni gerekli).", "err");
-    } else if (res.status === 404) {
-      setCtrlMsg(`Depo veya ${unlockedVault.workflow} bulunamadı (${unlockedVault.repo}).`, "err");
-    } else {
-      setCtrlMsg(`Başlatılamadı (HTTP ${res.status})${errMsg ? ": " + errMsg : ""}`, "err");
-    }
-  } catch (e) {
-    setCtrlMsg("GitHub API bağlantı hatası: internetinizi kontrol edip tekrar deneyin.", "err");
-  } finally {
-    if (launchBtn) {
-      launchBtn.disabled = false;
-      launchBtn.textContent = selectedLaunchTab === "friendly" ? "🤝 Dostluk Maçını Başlat" : "🚀 Normal Maç Başlat";
-    }
+  if (r.data && r.data.quota) AccountMgr.updateQuota(r.data.quota);
+  if (r.ok && r.data && r.data.ok) {
+    AccountMgr.updateSettings({ site, tc, acc, games: gamesNum, minT, maxT, tab: selectedLaunchTab, fMethod, fRated, fTarget }, false);
+    launchWatchUntil = Date.now() + 210000;
+    launchCooldownUntil = Date.now() + 18000;
+    setCtrlMsg(r.data.msg || "✓ Bot başlatıldı!", "ok");
+    setOfflineStatus(isFriendly ? "🤝 Dostluk maçı başlatılıyor... ~30 sn" : "Bot başlatılıyor... ~30 sn");
+    updateControlLockUI();
+    schedulePoll(3500);
+  } else {
+    setCtrlMsg((r.data && r.data.error) || "Bot başlatılamadı.", "err");
   }
 }
-async function openControlDrawer(focusPwd = false) {
+
+function openControlDrawer() {
   const toggleBtn = document.getElementById("ctrlToggleBtn");
   const drawer = document.getElementById("ctrlDrawer");
   if (!drawer) return;
@@ -3078,93 +3350,63 @@ async function openControlDrawer(focusPwd = false) {
   if (toggleBtn) toggleBtn.classList.add("active");
   updateControlLockUI();
   populateControlFields(latestState, true);
-
-  if (!controlUnlocked && controlToken) {
-    await tryUnlockWithToken(controlToken, true);
-  }
-  if (focusPwd && !controlUnlocked) {
-    const inp = document.getElementById("ctrlPwdInput");
-    if (inp) setTimeout(() => inp.focus(), 60);
-  }
 }
 
 function initControlMenu() {
   loadLaunchPrefs();
-
   const toggleBtn = document.getElementById("ctrlToggleBtn");
   const drawer = document.getElementById("ctrlDrawer");
   if (!toggleBtn || !drawer) return;
 
-  toggleBtn.addEventListener("click", async () => {
+  toggleBtn.addEventListener("click", () => {
     if (controlDrawerOpen) {
       controlDrawerOpen = false;
       drawer.classList.remove("open");
       toggleBtn.classList.remove("active");
     } else {
-      await openControlDrawer(false);
+      openControlDrawer();
     }
   });
 
   const quickLaunchBtn = document.getElementById("quickLaunchBtn");
   if (quickLaunchBtn) {
     quickLaunchBtn.addEventListener("click", () => {
-      openControlDrawer(true);
+      if (!AccountMgr.isLoggedIn()) {
+        if (typeof window.switchAppTab === "function") window.switchAppTab("accountView");
+      } else {
+        openControlDrawer();
+      }
+    });
+  }
+
+  const goAcctBtn = document.getElementById("ctrlGoAccountBtn");
+  if (goAcctBtn) {
+    goAcctBtn.addEventListener("click", () => {
+      controlDrawerOpen = false;
+      drawer.classList.remove("open");
+      toggleBtn.classList.remove("active");
+      if (typeof window.switchAppTab === "function") window.switchAppTab("accountView");
     });
   }
 
   const tabN = document.getElementById("tabModeNormal");
   const tabF = document.getElementById("tabModeFriendly");
-  if (tabN) tabN.addEventListener("click", () => setLaunchTab("normal"));
-  if (tabF) tabF.addEventListener("click", () => setLaunchTab("friendly"));
+  if (tabN) tabN.addEventListener("click", () => { setLaunchTab("normal"); saveCurrentLaunchFormPrefs(); });
+  if (tabF) tabF.addEventListener("click", () => { setLaunchTab("friendly"); saveCurrentLaunchFormPrefs(); });
 
   const fMethodEl = document.getElementById("friendlyMethod");
-  if (fMethodEl) fMethodEl.addEventListener("change", updateFriendlyMethodUI);
+  if (fMethodEl) fMethodEl.addEventListener("change", () => { updateFriendlyMethodUI(); saveCurrentLaunchFormPrefs(); });
 
-  const fTargetEl = document.getElementById("friendlyTarget");
-  if (fTargetEl) {
-    fTargetEl.addEventListener("input", () => {
-      const val = fTargetEl.value.trim().toLowerCase();
-      if (val.includes("lichess.org/")) {
-        const siteEl = document.getElementById("launchSite");
-        if (siteEl) siteEl.value = "lichess.org";
-      } else if (val.includes("chess.com/")) {
-        const siteEl = document.getElementById("launchSite");
-        if (siteEl) siteEl.value = "chess.com";
-      }
-    });
-  }
-
-  const unlockBtn = document.getElementById("ctrlUnlockBtn");
-  const pwdInput = document.getElementById("ctrlPwdInput");
-  if (unlockBtn && pwdInput) {
-    unlockBtn.addEventListener("click", () => tryUnlockWithToken(pwdInput.value, false));
-    pwdInput.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") {
-        ev.preventDefault();
-        tryUnlockWithToken(pwdInput.value, false);
-      }
-    });
-  }
-
-  const lockBtn = document.getElementById("ctrlLockBtn");
-  if (lockBtn) {
-    lockBtn.addEventListener("click", () => {
-      controlUnlocked = false;
-      controlToken = "";
-      unlockedVault = null;
-      try {
-        localStorage.removeItem("chess_panel_control_token");
-        localStorage.removeItem("chess_panel_token");
-      } catch (e) {}
-      updateControlLockUI();
-      setCtrlMsg("Kontroller kilitlendi.");
-    });
+  for (const id of ["launchSite", "launchTc", "launchAcc", "launchGames", "launchMinThink", "launchMaxThink", "friendlyRated", "friendlyTarget"]) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", saveCurrentLaunchFormPrefs);
+      if (el.tagName === "INPUT") el.addEventListener("input", saveCurrentLaunchFormPrefs);
+    }
   }
 
   const launchBtn = document.getElementById("ctrlLaunchBtn");
-  if (launchBtn) {
-    launchBtn.addEventListener("click", launchBotFromVault);
-  }
+  if (launchBtn) launchBtn.addEventListener("click", launchBotViaCloud);
 
   const applyBtn = document.getElementById("ctrlApplyBtn");
   if (applyBtn) {
@@ -3186,7 +3428,11 @@ function initControlMenu() {
         max_think_sec: maxT
       });
       if (resp && resp.ok) {
-        setCtrlMsg("✓ Ayarlar güncellendi (bir sonraki hamlede geçerli).", "ok");
+        const efMin = (resp.state && typeof resp.state.min_think_sec === "number") ? resp.state.min_think_sec : minT;
+        const efMax = (resp.state && typeof resp.state.max_think_sec === "number") ? resp.state.max_think_sec : maxT;
+        AccountMgr.updateSettings({ acc, tc, minT: efMin, maxT: efMax }, false);
+        loadLaunchPrefs();
+        setCtrlMsg("✓ Ayarlar güncellendi ve buluta kaydedildi.", "ok");
         if (resp.state) render(resp.state);
       }
     });
@@ -3195,286 +3441,51 @@ function initControlMenu() {
   const minusBtn = document.getElementById("ctrlGamesMinus");
   const plusBtn = document.getElementById("ctrlGamesPlus");
   const stopAfterBtn = document.getElementById("ctrlStopAfterBtn");
-  if (minusBtn) {
-    minusBtn.addEventListener("click", async () => {
-      const resp = await sendControlRequest({ action: "update", delta_games: -1 });
-      if (resp && resp.ok) {
-        setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok");
-        if (resp.state) render(resp.state);
-      }
-    });
-  }
-  if (plusBtn) {
-    plusBtn.addEventListener("click", async () => {
-      const resp = await sendControlRequest({ action: "update", delta_games: 1 });
-      if (resp && resp.ok) {
-        setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok");
-        if (resp.state) render(resp.state);
-      }
-    });
-  }
-  if (stopAfterBtn) {
-    stopAfterBtn.addEventListener("click", async () => {
-      const resp = await sendControlRequest({ action: "update", stop_after_game: true });
-      if (resp && resp.ok) {
-        setCtrlMsg("✓ Bu maç bitince bot duracak.", "ok");
-        if (resp.state) render(resp.state);
-      }
-    });
-  }
+  if (minusBtn) minusBtn.addEventListener("click", async () => {
+    const resp = await sendControlRequest({ action: "update", delta_games: -1 });
+    if (resp && resp.ok) { setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok"); if (resp.state) render(resp.state); }
+  });
+  if (plusBtn) plusBtn.addEventListener("click", async () => {
+    const resp = await sendControlRequest({ action: "update", delta_games: 1 });
+    if (resp && resp.ok) { setCtrlMsg(`✓ Toplam maç hedefi: ${resp.max_games}`, "ok"); if (resp.state) render(resp.state); }
+  });
+  if (stopAfterBtn) stopAfterBtn.addEventListener("click", async () => {
+    const resp = await sendControlRequest({ action: "update", stop_after_game: true });
+    if (resp && resp.ok) { setCtrlMsg("✓ Bu maç bitince bot duracak.", "ok"); if (resp.state) render(resp.state); }
+  });
 
   const pauseBtn = document.getElementById("ctrlPauseBtn");
-  if (pauseBtn) {
-    pauseBtn.addEventListener("click", async () => {
-      const nextPaused = !(latestState && latestState.paused);
-      const resp = await sendControlRequest({ action: "update", paused: nextPaused });
-      if (resp && resp.ok) {
-        setCtrlMsg(nextPaused ? "⏸ Bot duraklatıldı." : "▶ Bot devam ediyor.", "ok");
-        if (resp.state) render(resp.state);
-      }
-    });
-  }
+  if (pauseBtn) pauseBtn.addEventListener("click", async () => {
+    const nextPaused = !(latestState && latestState.paused);
+    const resp = await sendControlRequest({ action: "update", paused: nextPaused });
+    if (resp && resp.ok) { setCtrlMsg(nextPaused ? "⏸ Bot duraklatıldı." : "▶ Bot devam ediyor.", "ok"); if (resp.state) render(resp.state); }
+  });
 
   const stopNowBtn = document.getElementById("ctrlStopNowBtn");
-  if (stopNowBtn) {
-    stopNowBtn.addEventListener("click", async () => {
-      const now = Date.now();
-      if (now > stopArmedUntil) {
-        stopArmedUntil = now + 4500;
-        stopNowBtn.classList.add("armed");
-        stopNowBtn.textContent = "Emin misin? Tekrar bas";
-        if (stopArmTimer) clearTimeout(stopArmTimer);
-        stopArmTimer = setTimeout(() => {
-          stopArmedUntil = 0;
-          stopNowBtn.classList.remove("armed");
-          stopNowBtn.textContent = "⏹ Botu Durdur";
-        }, 4600);
-        return;
-      }
-      stopArmedUntil = 0;
+  if (stopNowBtn) stopNowBtn.addEventListener("click", async () => {
+    const now = Date.now();
+    if (now > stopArmedUntil) {
+      stopArmedUntil = now + 4500;
+      stopNowBtn.classList.add("armed");
+      stopNowBtn.textContent = "Emin misin? Tekrar bas";
       if (stopArmTimer) clearTimeout(stopArmTimer);
-      stopNowBtn.classList.remove("armed");
-      stopNowBtn.textContent = "⏹ Durduruluyor...";
-      const resp = await sendControlRequest({ action: "update", stop_now: true });
-      if (resp && resp.ok) {
-        setCtrlMsg("✓ Durdurma komutu gönderildi, bot kapanıyor...", "ok");
-      }
-      stopNowBtn.textContent = "⏹ Botu Durdur";
-    });
-  }
+      stopArmTimer = setTimeout(() => {
+        stopArmedUntil = 0;
+        stopNowBtn.classList.remove("armed");
+        stopNowBtn.textContent = "⏹ Botu Durdur";
+      }, 4600);
+      return;
+    }
+    stopArmedUntil = 0;
+    if (stopArmTimer) clearTimeout(stopArmTimer);
+    stopNowBtn.classList.remove("armed");
+    stopNowBtn.textContent = "⏹ Durduruluyor...";
+    const resp = await sendControlRequest({ action: "update", stop_now: true });
+    if (resp && resp.ok) setCtrlMsg("✓ Durdurma komutu gönderildi...", "ok");
+    stopNowBtn.textContent = "⏹ Botu Durdur";
+  });
 
   updateControlLockUI();
-}
-
-
-const urlParams = new URLSearchParams(window.location.search);
-
-function detectRepo() {
-  const explicit = urlParams.get("repo");
-  if (explicit && explicit.includes("/")) {
-    const parts = explicit.split("/");
-    return { owner: parts[0], repo: parts[1] };
-  }
-  const host = window.location.hostname || "";
-  if (host.endsWith(".github.io")) {
-    const owner = host.slice(0, -".github.io".length);
-    const segs = (window.location.pathname || "/").split("/").filter(Boolean);
-    const repo = segs.length > 0 ? segs[0] : (owner + ".github.io");
-    return { owner, repo };
-  }
-  return null;
-}
-
-const REPO_INFO = detectRepo();
-let activeTunnelUrl = "";
-let candidateTunnelUrls = [];
-let activeTunnelIdx = 0;
-let latestUpdatedAt = 0;
-let lastStateRev = 0;
-let failCount = 0;
-let lastApiCheck = 0;
-let apiRateLimitedUntil = 0;
-let apiAttemptsWhileOffline = 0;
-let pollTimer = null;
-let pollInFlight = false;
-let discoverInFlight = null;
-
-function updateDirectTunnelButton(show) {
-  const btn = document.getElementById("directTunnelBtn");
-  if (!btn) return;
-  if (show && activeTunnelUrl) {
-    btn.href = activeTunnelUrl + "/";
-    btn.style.display = "inline-flex";
-  } else {
-    btn.style.display = "none";
-  }
-}
-
-function setOfflineStatus(msg) {
-  const dot = document.getElementById("dot");
-  dot.className = "dot off";
-  const statusEl = document.getElementById("statusText");
-  statusEl.textContent = msg;
-  statusEl.className = "status-text";
-}
-
-function pickFresherInfo(a, b) {
-  if (!a) return b;
-  if (!b) return a;
-  const ta = Number(a.updated_at || 0);
-  const tb = Number(b.updated_at || 0);
-  return tb > ta ? b : a;
-}
-
-async function fetchJsonWithTimeout(url, timeoutMs = 4500, onStatus = null) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
-    clearTimeout(timer);
-    if (onStatus) onStatus(res.status);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) {
-    clearTimeout(timer);
-    return null;
-  }
-}
-
-function extractCandidateUrls(info) {
-  const out = [];
-  if (!info) return out;
-  const pushClean = (u) => {
-    const s = String(u || "").trim().replace(/\/+$/, "");
-    if (s && /^https?:\/\//i.test(s) && !out.includes(s)) out.push(s);
-  };
-  if (Array.isArray(info.urls)) {
-    for (const u of info.urls) pushClean(u);
-  }
-  pushClean(info.url);
-  pushClean(info.backup_url);
-  return out;
-}
-
-async function discoverTunnel(forceApi = false) {
-  if (discoverInFlight) return discoverInFlight;
-  discoverInFlight = (async () => {
-    try {
-      const now = Date.now();
-      let bestInfo = null;
-      const launching = launchWatchUntil > now;
-
-      const tasks = [];
-
-      // 1) Yerel GitHub Pages live.json
-      tasks.push(
-        fetchJsonWithTimeout("./live.json?t=" + now, 3500).then((d) => {
-          if (d && typeof d === "object") bestInfo = pickFresherInfo(bestInfo, d);
-        })
-      );
-
-      // 2) raw.githubusercontent.com (GitHub API 60/saat CGNAT limitine TAKILMAZ!)
-      if (REPO_INFO) {
-        const rawUrl = `https://raw.githubusercontent.com/${REPO_INFO.owner}/${REPO_INFO.repo}/main/live.json?t=${now}`;
-        tasks.push(
-          fetchJsonWithTimeout(rawUrl, 4000).then((d) => {
-            if (d && typeof d === "object") bestInfo = pickFresherInfo(bestInfo, d);
-          })
-        );
-      }
-
-      // 3) GitHub Contents API (anlık commit okuma — 403/429 rate-limit alırsa 10 dk beklemeye geçer)
-      const apiCooldown = launching ? 6000 : (apiAttemptsWhileOffline < 4 ? 15000 : 30000);
-      if (REPO_INFO && now >= apiRateLimitedUntil && (forceApi || (now - lastApiCheck) >= apiCooldown)) {
-        lastApiCheck = now;
-        apiAttemptsWhileOffline++;
-        const apiUrl = `https://api.github.com/repos/${REPO_INFO.owner}/${REPO_INFO.repo}/contents/live.json?t=${now}`;
-        tasks.push(
-          fetchJsonWithTimeout(apiUrl, 4500, (st) => {
-            if (st === 403 || st === 429) {
-              apiRateLimitedUntil = Date.now() + 600000; // 10 dk API rate-limit molası
-            }
-          }).then((apiData) => {
-            if (apiData && apiData.content) {
-              try {
-                const decoded = decodeBase64Utf8(apiData.content);
-                bestInfo = pickFresherInfo(bestInfo, JSON.parse(decoded));
-              } catch (e) {}
-            }
-          })
-        );
-      }
-
-      await Promise.all(tasks);
-
-      if (bestInfo) {
-        if (bestInfo.last_result && typeof PwaNotifyMgr !== "undefined") {
-          PwaNotifyMgr.notifyFromLastResult(bestInfo.last_result, 600);
-        }
-        const ts = Number(bestInfo.updated_at || 0);
-        if (ts > 0 && ts < latestUpdatedAt && activeTunnelUrl) {
-          return true;
-        }
-        if (ts >= latestUpdatedAt) {
-          latestUpdatedAt = ts;
-        }
-      }
-
-      const urls = (bestInfo && bestInfo.online) ? extractCandidateUrls(bestInfo) : [];
-
-      if (!bestInfo || !bestInfo.online || urls.length === 0) {
-        activeTunnelUrl = "";
-        candidateTunnelUrls = [];
-        activeTunnelIdx = 0;
-        lastStateRev = 0;
-        isBotOnline = false;
-        updateDirectTunnelButton(false);
-
-        if (launching && unlockedVault && (now - lastLaunchRunCheck) >= 6500) {
-          lastLaunchRunCheck = now;
-          const run = await fetchLatestBotRun(unlockedVault);
-          if (run) {
-            const createdMs = Date.parse(run.created_at || "") || 0;
-            if (createdMs >= (launchStartedAt - 30000)) {
-              setLaunchRunLink(run.html_url, "GitHub Actions loglarını aç ↗");
-              if (run.status === "queued" || run.status === "waiting") {
-                setOfflineStatus("Bot sırada bekliyor (GitHub Actions)...");
-              } else if (run.status === "in_progress") {
-                setOfflineStatus("Bot başlatıldı • Tünel açılması bekleniyor...");
-              } else if (run.status === "completed") {
-                launchWatchUntil = 0;
-                if (run.conclusion === "failure" || run.conclusion === "cancelled") {
-                  setOfflineStatus("Hata: Bot başlatılamadı (Actions loguna bakın)");
-                  setCtrlMsg("GitHub Actions çalışması başarısız oldu.", "err");
-                } else {
-                  setOfflineStatus("Bot çevrimdışı • Çalışma tamamlandı.");
-                }
-              }
-            }
-          }
-        } else if (!launching) {
-          setOfflineStatus("Bot çevrimdışı • Başlatmak için 🚀 Başlat'a dokunun");
-        }
-
-        updateControlLockUI();
-        return false;
-      }
-
-      // Yeni tünel listesi geldiyse aktif adresi güncelle
-      const listChanged = urls.join("|") !== candidateTunnelUrls.join("|");
-      candidateTunnelUrls = urls;
-      if (listChanged || !activeTunnelUrl || !candidateTunnelUrls.includes(activeTunnelUrl)) {
-        activeTunnelIdx = 0;
-        activeTunnelUrl = candidateTunnelUrls[0];
-        lastStateRev = 0;
-        failCount = 0;
-      }
-      return true;
-    } finally {
-      discoverInFlight = null;
-    }
-  })();
-  return discoverInFlight;
 }
 
 function schedulePoll(ms) {
@@ -3484,93 +3495,68 @@ function schedulePoll(ms) {
 
 async function poll() {
   if (pollInFlight) return;
+  if (!AccountMgr.isLoggedIn() || !AccountMgr.isServerReady()) {
+    isBotOnline = false;
+    updateControlLockUI();
+    setOfflineStatus(
+      !AccountMgr.isServerReady()
+        ? "Sunucu adresi ayarlanmamış (config.json)"
+        : "Botu başlatmak ve izlemek için 👤 Hesap sekmesinden giriş yapın"
+    );
+    schedulePoll(5000);
+    return;
+  }
+
   pollInFlight = true;
   try {
-    if (!activeTunnelUrl) {
-      const found = await discoverTunnel(false);
-      if (!found) {
-        const waitMs = (launchWatchUntil > Date.now()) ? 3000 : 4000;
-        schedulePoll(waitMs);
-        return;
-      }
-    }
-
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    const fetchOpts = { cache: "no-store", signal: ctrl.signal };
-    if (activeTunnelUrl.includes("pinggy")) {
-      fetchOpts.headers = { "X-Pinggy-No-Screen": "1" };
-    }
-    const urlToHit = `${activeTunnelUrl}/state.json?since=${lastStateRev}&t=${Date.now()}`;
-    const res = await fetch(urlToHit, fetchOpts);
-    clearTimeout(timer);
-
-    if (!res.ok) throw new Error("HTTP " + res.status);
-
-    const data = await res.json();
-    failCount = 0;
-    apiAttemptsWhileOffline = 0;
-
-    if (data && data.unchanged) {
-      if (typeof data.rev === "number") lastStateRev = data.rev;
-      const dot = document.getElementById("dot");
-      if (dot) dot.className = "dot live";
-      updateDirectTunnelButton(false);
-    } else if (data) {
-      if (typeof data.rev === "number") lastStateRev = data.rev;
-      render(data);
-    }
-
-    schedulePoll(document.hidden ? 1800 : 750);
-  } catch (e) {
-    failCount++;
-    lastStateRev = 0;
-    const hasBackup = candidateTunnelUrls.length > 1;
-
-    // 2 hatada yedek tünel varsa anında ona geç (Cloudflare / operatör DNS gecikmesini atlar)
-    if (hasBackup && failCount === 2) {
-      activeTunnelIdx = (activeTunnelIdx + 1) % candidateTunnelUrls.length;
-      activeTunnelUrl = candidateTunnelUrls[activeTunnelIdx];
-      setOfflineStatus("Yedek tünele geçiliyor...");
-      schedulePoll(300);
+    const urlToHit = `${AccountMgr.getWorkerUrl()}/api/live/status?since=${lastStateRev}&t=${Date.now()}`;
+    const r = await fetchJsonWithTimeout(urlToHit, 7000, {
+      headers: { "Authorization": "Bearer " + AccountMgr.getToken() }
+    });
+    if (r.status === 401) {
+      AccountMgr.logout();
       return;
     }
+    if (!r.ok || !r.data) throw new Error("HTTP " + r.status);
+    const data = r.data;
 
-    if (failCount >= 3) {
-      isBotOnline = false;
-      updateControlLockUI();
-      updateDirectTunnelButton(true);
+    if (data.last_result && typeof PwaNotifyMgr !== "undefined") {
+      PwaNotifyMgr.notifyFromLastResult(data.last_result, 600);
+    }
+    if (data.last_error) {
+      AccountMgr.setError(data.last_error);
+    } else if (data.online) {
+      AccountMgr.dismissError();
     }
 
-    const maxFails = hasBackup ? 5 : 4;
-    if (failCount >= maxFails) {
-      const prevUrl = activeTunnelUrl;
-      failCount = 0;
-
-      // Eğer live.json 2 saatten eskiyse ve tünel açılmıyorsa eski ölü yayında takılı kalma
-      const ageSec = latestUpdatedAt > 0 ? ((Date.now() / 1000) - latestUpdatedAt) : 0;
-      if (ageSec > 7200) {
-        activeTunnelUrl = "";
-        candidateTunnelUrls = [];
-        isBotOnline = false;
-        updateDirectTunnelButton(false);
-        setOfflineStatus("Eski yayın kapandı • Başlatmak için 🚀 Başlat'a dokunun");
-        updateControlLockUI();
-        schedulePoll(5000);
-        return;
+    if (data.online) {
+      isBotOnline = true;
+      launchWatchUntil = 0;
+      if (data.unchanged) {
+        if (typeof data.rev === "number") lastStateRev = data.rev;
+        const dot = document.getElementById("dot");
+        if (dot) dot.className = "dot live";
+      } else if (data.state) {
+        if (typeof data.rev === "number") lastStateRev = data.rev;
+        render(data.state);
       }
-
-      setOfflineStatus("Tünel yanıtı bekleniyor • Güncel adres kontrol ediliyor...");
-      await discoverTunnel(true);
-      if (activeTunnelUrl && activeTunnelUrl === prevUrl && hasBackup) {
-        activeTunnelIdx = (activeTunnelIdx + 1) % candidateTunnelUrls.length;
-        activeTunnelUrl = candidateTunnelUrls[activeTunnelIdx];
-      }
-      schedulePoll(1500);
+      schedulePoll(document.hidden ? 4500 : 1400);
     } else {
-      setOfflineStatus(`Tünele bağlanılıyor (${failCount}/${maxFails})...`);
-      schedulePoll(1200);
+      isBotOnline = false;
+      lastStateRev = 0;
+      const launching = Boolean(data.launching || launchWatchUntil > Date.now());
+      if (data.reconnecting) setOfflineStatus("Bot tüneli yeniden bağlanıyor...");
+      else if (launching) setOfflineStatus("Bot başlatılıyor... ~30 sn");
+      else setOfflineStatus("Bot çevrimdışı • Başlatmak için 🚀 Başlat'a dokunun");
+      updateControlLockUI();
+      schedulePoll(launching ? 3000 : (document.hidden ? 10000 : 5000));
     }
+  } catch (e) {
+    isBotOnline = false;
+    lastStateRev = 0;
+    setOfflineStatus("Sunucuya bağlanılıyor...");
+    updateControlLockUI();
+    schedulePoll(3500);
   } finally {
     pollInFlight = false;
   }
@@ -3578,31 +3564,27 @@ async function poll() {
 
 async function triggerManualRefresh() {
   if (pollTimer) clearTimeout(pollTimer);
-  setOfflineStatus("Yayın aranıyor...");
-  failCount = 0;
   lastStateRev = 0;
-  apiAttemptsWhileOffline = 0;
-  apiRateLimitedUntil = 0;
-  await discoverTunnel(true);
+  if (!AccountMgr.isServerReady()) await AccountMgr.discoverWorkerUrl();
+  if (AccountMgr.isLoggedIn()) await AccountMgr.refreshProfile();
   poll();
 }
 
 document.getElementById("refreshBtn").addEventListener("click", triggerManualRefresh);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    if (!activeTunnelUrl) {
-      triggerManualRefresh();
-    } else if (!pollInFlight) {
-      if (pollTimer) clearTimeout(pollTimer);
-      poll();
-    }
+  if (!document.hidden && !pollInFlight) {
+    if (pollTimer) clearTimeout(pollTimer);
+    poll();
   }
 });
 
 initControls();
 initControlMenu();
-discoverTunnel(true).then(() => poll());
+AccountMgr.discoverWorkerUrl().then(() => {
+  if (AccountMgr.isLoggedIn()) AccountMgr.refreshProfile();
+  poll();
+});
 
 // ===================== YEREL SATRANÇ MOTORU (FIDE KURALLARI + AI) =====================
 const MiniChess = (() => {
@@ -5703,7 +5685,8 @@ function initAppNavigation() {
   const tabs = [
     { btn: "navLiveBtn", view: "liveView" },
     { btn: "navPlayBtn", view: "playView" },
-    { btn: "navLearnBtn", view: "learnView" }
+    { btn: "navLearnBtn", view: "learnView" },
+    { btn: "navAcctBtn", view: "accountView" }
   ];
   let playInited = false;
   let learnInited = false;
@@ -5737,6 +5720,7 @@ function initAppNavigation() {
   }
 }
 
+AccountMgr.initUI();
 initAppNavigation();
 
 </script>
